@@ -151,6 +151,11 @@ export const verifyPayment = async (req, res) => {
 
             });
 
+        if (payment.status === "paid") {
+            return res.status(400).json({
+                success: false,
+                message: "Payment has already been processed"
+            });
         }
 
         payment.status = "paid";

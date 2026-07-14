@@ -37,7 +37,12 @@ totalCredits:{
 
 },
 
-planExpiresAt:Date
+planExpiresAt:Date,
+tokens: {
+  github: String,
+  notion: String,
+  jira: String
+}
 },
 {
   timestamps:true

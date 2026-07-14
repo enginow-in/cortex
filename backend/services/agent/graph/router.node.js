@@ -76,6 +76,7 @@ Available agents:
 - pdf
 - ppt
 - image 
+- integration
 
 Rules:
 
@@ -107,12 +108,16 @@ ppt:
 Questions about generate ppts
 or ppt context.
 
+integration:
+Interact with third-party tools like GitHub, Notion, Jira, open PRs, create tickets, fetch docs.
+
 Return ONLY one word:
 
 chat
 search
 coding
 pdf
+integration
 
 User Query:
 

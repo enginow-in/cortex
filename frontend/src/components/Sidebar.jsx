@@ -51,7 +51,15 @@ const [showBilling, setShowBilling] =useState(false);
     dispatch(setSelectedConversation(conversation));
     const messages = await getMessages(conversation._id);
     dispatch(setMessages(messages));
-     dispatch(setArtifacts(messages.artifacts));
+    const latestArtifactMessage = [...messages]
+      .reverse()
+      .find((msg) => msg.artifacts && msg.artifacts.length > 0);
+
+    dispatch(
+      setArtifacts(
+        latestArtifactMessage ? latestArtifactMessage.artifacts : []
+      )
+    );
   };
 
   const PanelIcon = () => (

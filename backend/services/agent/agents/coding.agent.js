@@ -241,7 +241,11 @@ Generate only what is required.
 
 User Request:
 
-${state.prompt}`);
+${state.prompt}
+
+${state.plan ? `Architectural Plan:\n${state.plan}\n\n` : ''}
+${state.reviewFeedback ? `Review Feedback from previous iteration:\n${state.reviewFeedback}\nFix the issues mentioned above in your generated code.\n\n` : ''}
+`);
 
   const content =
     response.content?.trim();
@@ -299,7 +303,8 @@ console.log(content)
   return {
     ...state,
     response: content,
-    artifacts: []
+    artifacts: [],
+    iterationCount: (state.iterationCount || 0) + 1
   };
 }
 
@@ -319,7 +324,8 @@ console.log(content)
         createdAt:
           new Date().toISOString()
       }
-    ]
+    ],
+    iterationCount: (state.iterationCount || 0) + 1
 
   };
 

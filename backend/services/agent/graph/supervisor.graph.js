@@ -36,6 +36,8 @@ import { pptAgent } from "../agents/ppt.agent.js";
 import { imageAgent } from "../agents/imageGen.agent.js";
 import { visionAgent } from "../agents/vision.agent.js";
 import { pdfRagAgent } from "../agents/pdfRag.agent.js";
+import { plannerAgent } from "../agents/planner.agent.js";
+import { reviewerAgent } from "../agents/reviewer.agent.js";
 
 const workflow =
 new StateGraph(
@@ -82,6 +84,8 @@ workflow.addNode(
  "pdf_rag",
  pdfRagAgent
 );
+workflow.addNode("planner", plannerAgent);
+workflow.addNode("reviewer", reviewerAgent);
 workflow.addEdge(
  "__start__",
  "router"
@@ -99,7 +103,7 @@ workflow.addConditionalEdges(
     return "search";
 
    case "coding":
-    return "coding";
+    return "planner";
 
    case "pdf":
     return "pdf";
@@ -128,7 +132,7 @@ workflow.addConditionalEdges(
 
   search:"search",
 
-  coding:"coding",
+  coding:"planner",
 
   pdf:"pdf",
    ppt:"ppt",
@@ -140,10 +144,19 @@ workflow.addConditionalEdges(
 
 );
 
-workflow.addEdge(
-  "coding",
-  "__end__"
-);
+workflow.addEdge("planner", "coding");
+workflow.addEdge("coding", "reviewer");
+
+const MAX_ITERATIONS = 3;
+workflow.addConditionalEdges("reviewer", (state) => {
+    if (state.isApproved || (state.iterationCount && state.iterationCount >= MAX_ITERATIONS)) {
+        return "__end__";
+    }
+    return "coding";
+}, {
+    __end__: "__end__",
+    coding: "coding"
+});
 workflow.addEdge(
   "image",
   "__end__"

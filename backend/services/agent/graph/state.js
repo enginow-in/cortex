@@ -35,6 +35,18 @@ Annotation.Root({
  Annotation(),
 
  pdfContext:
+ Annotation(),
+
+ plan:
+ Annotation(),
+
+ reviewFeedback:
+ Annotation(),
+
+ iterationCount:
+ Annotation(),
+
+ isApproved:
  Annotation()
 
 });

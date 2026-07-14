@@ -2,8 +2,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, Crown, Zap } from "lucide-react";
 import { useState } from "react";
 import { useEffect } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { createOrder } from "../features/billing.api";
+import { setUserData } from "../redux/user.slice";
 import api from "../utils/axios";
 
 export default function BillingDrawer({
@@ -12,6 +13,7 @@ export default function BillingDrawer({
 }) {
 
   const {userData}=useSelector(state=>state.user)
+  const dispatch = useDispatch();
   const handleUpgrade = async (plan) => {
 
     try {
@@ -46,6 +48,11 @@ export default function BillingDrawer({
         );
 
       console.log(data)
+
+      if (data.success) {
+        const { data: me } = await api.get("/api/me");
+        dispatch(setUserData(me.user));
+      }
 
     }
 

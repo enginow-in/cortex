@@ -3,6 +3,7 @@ import { getMemory } from "../utils/memory.js";
 import { getModel } from "../utils/model.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { extractAndStoreMemory } from "../utils/userMemory.js";
 
 
 export const chatAgent =
@@ -45,11 +46,20 @@ Answer the user using only the above search results.
 
 
 
+const personaContext = state.persona
+  ? `
+User Persona/Preferences:
+${state.persona}
+`
+  : "";
+
  const messages = [
 
   new SystemMessage(
 `
 You are CortexAI, an intelligent AI assistant.
+
+${personaContext}
 
 ${searchContext}
 
@@ -125,6 +135,8 @@ Formatting:
  );
 
  const response = await llm.invoke(messages);
+
+ extractAndStoreMemory(state.userId, state.prompt, response.content).catch(err => console.error(err));
 
 
 

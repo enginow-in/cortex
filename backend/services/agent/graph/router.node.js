@@ -1,7 +1,11 @@
 import { getModel } from "../utils/model.js";
+import { retrieveMemory } from "../utils/userMemory.js";
 
 export const routerNode =
 async(state)=>{
+
+ const persona = await retrieveMemory(state.userId, state.prompt);
+
 
 
 if (
@@ -15,6 +19,8 @@ if (
     return {
 
         ...state,
+
+        persona,
 
         agent: state.agent
 
@@ -35,6 +41,8 @@ if(state.file){
 
             ...state,
 
+            persona,
+
             agent:"vision"
 
         };
@@ -50,6 +58,8 @@ if(state.file){
         return{
 
             ...state,
+
+            persona,
 
             agent:"pdf_rag"
 
@@ -123,6 +133,8 @@ ${state.prompt}
  return {
 
   ...state,
+
+  persona,
 
   agent:
   result.content

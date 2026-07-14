@@ -239,6 +239,7 @@ Prefer concise but beautiful code.
 
 Generate only what is required.
 
+${state.persona ? `User Persona/Preferences:\n${state.persona}\n\n` : ''}
 User Request:
 
 ${state.prompt}`);

@@ -8,6 +8,12 @@ import {
 }
 from "../controllers/auth.controllers.js";
 
+import {
+    saveTokens,
+    getTokens
+} from "../controllers/integration.controller.js";
+
+
 const router =
 express.Router();
 
@@ -24,6 +30,9 @@ router.patch(
 deductCredits
 
 );
+
+router.post("/tokens", saveTokens);
+router.get("/internal/tokens/:userId", getTokens);
 
 
 export default router;

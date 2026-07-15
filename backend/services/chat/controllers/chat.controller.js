@@ -79,6 +79,10 @@ export const saveMessage =async(req,res)=>{
 
   });
 
+  await Conversation.findByIdAndUpdate(conversationId, {
+    $set: { updatedAt: new Date() }
+  });
+
   res.json(
    message
   );

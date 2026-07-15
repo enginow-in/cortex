@@ -140,6 +140,21 @@ useEffect(() => {
 
   recognitionRef.current = recognition;
 
+  return () => {
+    recognition.onresult = null;
+    recognition.onend = null;
+
+    try {
+      recognition.abort();
+    } catch {
+      // Some browsers throw when abort is called on an inactive recognizer.
+    }
+
+    if (recognitionRef.current === recognition) {
+      recognitionRef.current = null;
+    }
+  };
+
 }, []);
 
 const toggleMic = () => {

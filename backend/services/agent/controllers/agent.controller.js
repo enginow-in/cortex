@@ -1,7 +1,8 @@
+import fs from "fs";
 import redis from "../../../shared/redis/redis.js";
 import { graph } from "../graph/supervisor.graph.js";
 import { addMessage } from "../utils/memory.js";
-import axios from "axios"
+import axios from "axios";
 
 export const chat =
 async(req,res,next)=>{
@@ -91,6 +92,16 @@ await axios.post(
 
   next(error)
 
- }
+ } finally {
+    if (req.file) {
+      try {
+        if (fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+      } catch (err) {
+        // Safe to ignore if file was already successfully deleted by the agent node
+      }
+    }
+  }
 
 }

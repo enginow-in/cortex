@@ -14,6 +14,17 @@ export const pdfRagAgent = async (state) => {
 
   try {
 
+    if (!state.file) {
+      const err = new Error("Please upload a PDF file for document analysis.");
+      err.status = 400;
+      err.data = {
+        success: false,
+        title: "Missing File",
+        message: "Please upload a PDF file for document analysis."
+      };
+      throw err;
+    }
+
     const buffer =
       fs.readFileSync(
         state.file.path

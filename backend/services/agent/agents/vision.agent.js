@@ -12,6 +12,17 @@ export const visionAgent = async (state) => {
 
   try {
 
+    if (!state.file) {
+      const err = new Error("Please upload an image for vision analysis.");
+      err.status = 400;
+      err.data = {
+        success: false,
+        title: "Missing File",
+        message: "Please upload an image for vision analysis."
+      };
+      throw err;
+    }
+
     await checkAgentLimit(
       state.userId,
       "image"

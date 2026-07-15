@@ -8,13 +8,17 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function ArtifactPanel() {
   const [tab, setTab]               = useState("code");
-  const [activeFile, setActiveFile] = useState(0);
+  const [fileSelection, setFileSelection] = useState({ artifact: null, index: 0 });
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [copied, setCopied]         = useState(false);
 
   const { artifacts } = useSelector(state => state.message);
   const artifact = artifacts?.[0];
+  const activeFile =
+    fileSelection.artifact === artifact && artifact?.files?.[fileSelection.index]
+      ? fileSelection.index
+      : 0;
 
   if (!artifact) return null;
 
@@ -111,7 +115,7 @@ ${htmlFile?.content || ""}
             {artifact.files?.map((f, index) => (
               <button
                 key={f.name}
-                onClick={() => setActiveFile(index)}
+                onClick={() => setFileSelection({ artifact, index })}
                 className={`px-4 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 border-r border-white/[0.05] relative cursor-pointer bg-transparent
                   ${activeFile === index ? "text-indigo-400" : "text-slate-500 hover:text-slate-300"}`}
               >

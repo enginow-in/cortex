@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { FiExternalLink, FiX } from "react-icons/fi";
@@ -10,13 +10,41 @@ function MessageBubble({ role, content ,images}) {
   const isUser = role === "user";
   const [lightboxSrc, setLightboxSrc] = useState(null);
 const [copiedCode, setCopiedCode] = useState("");
+const [copyErrorCode, setCopyErrorCode] = useState("");
+const copyTimerRef = useRef(null);
+const copyRequestRef = useRef(0);
+
+useEffect(() => () => {
+  copyRequestRef.current += 1;
+  clearTimeout(copyTimerRef.current);
+}, []);
+
 const copyCode = async (code) => {
-  await navigator.clipboard.writeText(code);
+  const requestId = ++copyRequestRef.current;
+  clearTimeout(copyTimerRef.current);
 
-  setCopiedCode(code);
+  try {
+    if (!navigator.clipboard?.writeText) {
+      throw new Error("Clipboard access is unavailable");
+    }
 
-  setTimeout(() => {
+    await navigator.clipboard.writeText(code);
+    if (requestId !== copyRequestRef.current) return;
+
+    setCopyErrorCode("");
+    setCopiedCode(code);
+  } catch {
+    if (requestId !== copyRequestRef.current) return;
+
     setCopiedCode("");
+    setCopyErrorCode(code);
+  }
+
+  copyTimerRef.current = setTimeout(() => {
+    if (requestId !== copyRequestRef.current) return;
+    setCopiedCode("");
+    setCopyErrorCode("");
+    copyTimerRef.current = null;
   }, 2000);
 };
 
@@ -157,12 +185,18 @@ const markdown = (content || "")
 
             <button
               onClick={() => copyCode(value)}
+              aria-live="polite"
               className="flex items-center gap-1 text-xs"
             >
               {copiedCode === value ? (
                 <>
                   <Check size={14} />
                   Copied
+                </>
+              ) : copyErrorCode === value ? (
+                <>
+                  <FiX size={14} />
+                  Copy failed
                 </>
               ) : (
                 <>

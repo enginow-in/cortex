@@ -29,6 +29,28 @@ selectedFile,
 setSelectedFile
 
 ]=useState(null);
+const [previewUrl, setPreviewUrl] = useState(null);
+const previewUrlRef = useRef(null);
+
+const replaceSelectedFile = (file) => {
+  if (previewUrlRef.current) {
+    URL.revokeObjectURL(previewUrlRef.current);
+  }
+
+  const nextPreviewUrl = file?.type.startsWith("image/")
+    ? URL.createObjectURL(file)
+    : null;
+
+  previewUrlRef.current = nextPreviewUrl;
+  setPreviewUrl(nextPreviewUrl);
+  setSelectedFile(file);
+};
+
+useEffect(() => () => {
+  if (previewUrlRef.current) {
+    URL.revokeObjectURL(previewUrlRef.current);
+  }
+}, []);
 
    const placeholders={
 
@@ -221,7 +243,7 @@ if(selectedFile){
 
 }
 
-setSelectedFile(null)
+replaceSelectedFile(null)
 
       const data = await sendPrompt(formData);
     console.log(data)
@@ -353,9 +375,9 @@ selectedFile?.type.startsWith("image/")
 
 &&
 
-<img
+previewUrl && <img
 
-src={URL.createObjectURL(selectedFile)}
+src={previewUrl}
 
 className="h-10 w-10 rounded-xl object-cover mt-3"
 
@@ -401,9 +423,9 @@ KB
 
 onClick={()=>{
 
-setSelectedFile(null);
+replaceSelectedFile(null);
 
-fileRef.current.value="";
+if (fileRef.current) fileRef.current.value="";
 
 }}
 
@@ -463,7 +485,7 @@ e.target.files[0];
 
 if(file){
 
-setSelectedFile(file);
+replaceSelectedFile(file);
 
 }
 

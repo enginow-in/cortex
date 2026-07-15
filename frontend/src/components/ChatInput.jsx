@@ -7,6 +7,8 @@ import { Mic, MicOff } from "lucide-react";
 import { useEffect } from "react";
 import { createConversation, updateConversations } from "../features/conversation.api";
 import { addConversation, setConvTitle, setSelectedConversation } from "../redux/conversation.slice";
+import { setUserData } from "../redux/user.slice";
+import api from "../utils/axios";
 import { useRef } from "react";
 
 export default function ChatInput({
@@ -241,6 +243,13 @@ if(data.artifacts){
       data.artifacts
     )
   );
+}
+
+try {
+  const { data: me } = await api.get("/api/me");
+  dispatch(setUserData(me.user));
+} catch (err) {
+  console.error("Failed to sync credit balance after prompt:", err);
 }}
 catch(error){
 

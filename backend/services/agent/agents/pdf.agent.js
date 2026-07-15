@@ -141,9 +141,7 @@ Rules:
         }
       );
 
-    doc.end();
-
-    await new Promise(
+    const streamFinished = new Promise(
       (resolve, reject) => {
 
         doc.on(
@@ -158,6 +156,10 @@ Rules:
 
       }
     );
+
+    doc.end();
+
+    await streamFinished;
 
     const pdfBuffer =
       Buffer.concat(chunks);

@@ -21,6 +21,7 @@ const recognitionRef = useRef(null);
   const { selectedConversation } = useSelector(state => state.conversation);
    const { isLoading } = useSelector(state => state.message);
 const fileRef = useRef(null);
+const abortControllerRef = useRef(null);
 
 const [
 
@@ -169,6 +170,14 @@ const toggleMic = () => {
 };
 
 
+  const handleStop = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    dispatch(setIsLoading(false));
+  };
+
   const handleSend = async () => {
     const prompt = value.trim();
     if (!prompt) return;
@@ -176,6 +185,8 @@ const toggleMic = () => {
     dispatch(setIsLoading(true));
 
     try {
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
 
 
       let conversation = selectedConversation;
@@ -223,7 +234,7 @@ if(selectedFile){
 
 setSelectedFile(null)
 
-      const data = await sendPrompt(formData);
+      const data = await sendPrompt(formData, { signal: controller.signal });
     console.log(data)
      dispatch(
   addMessage({
@@ -243,7 +254,9 @@ if(data.artifacts){
   );
 }}
 catch(error){
-
+  if (error.name === "CanceledError" || error.code === "ERR_CANCELED") {
+    return;
+  }
   setBanner({
 
     open:true,
@@ -260,6 +273,7 @@ catch(error){
 
 }
   finally {
+       abortControllerRef.current = null;
        dispatch(setIsLoading(false));
     }
   };
@@ -536,7 +550,7 @@ isListening
 
           {/* Right — send / stop */}
           <button
-            onClick={handleSend}
+            onClick={isLoading ? handleStop : handleSend}
             disabled={!isLoading && !value.trim()}
             className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150
               ${isLoading

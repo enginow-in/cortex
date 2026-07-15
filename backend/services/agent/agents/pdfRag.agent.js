@@ -10,9 +10,21 @@ import {
 import { getModel }
 from "../utils/model.js";
 import { QdrantVectorStore } from "@langchain/qdrant";
+import { checkAgentLimit } from "../config/agentRateLimit.js";
+import { deductCredits } from "../utils/deductCredits.js";
 export const pdfRagAgent = async (state) => {
 
   try {
+
+    await checkAgentLimit(
+      state.userId,
+      "pdf"
+    );
+
+    await deductCredits(
+      state.userId,
+      "pdf"
+    );
 
     const buffer =
       fs.readFileSync(

@@ -9,7 +9,7 @@ import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../../firebase";
 
 function Home() {
-  const { userData } = useSelector(state => state.user);
+  const { userData, authInitialized } = useSelector(state => state.user);
   const dispatch=useDispatch()
 const login=async (token)=>{
   try {
@@ -26,6 +26,17 @@ const login=async (token)=>{
      const token =await result.user.getIdToken();
      await login(token)
   };
+
+  if (!authInitialized) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-[#0d0f14] text-white">
+        <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-indigo-500" />
+          <p className="text-sm text-slate-400">Restoring your session…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
 <div className="h-screen flex bg-[#0d0f14] text-white overflow-hidden">

@@ -153,6 +153,13 @@ export const verifyPayment = async (req, res) => {
 
         }
 
+        if (payment.status === "paid") {
+            return res.status(200).json({
+                success: true,
+                message: "Payment was already processed"
+            });
+        }
+
         payment.status = "paid";
 
         payment.paymentId = razorpay_payment_id;

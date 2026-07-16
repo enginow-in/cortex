@@ -367,15 +367,16 @@ const downloadUrl =
   ...state,
 
   response: `
-# ✅ Presentation Generated Successfully
+# Presentation Generated Successfully
 
-📊 **${parsed.title}**
+**${parsed.title}**
 
-📥 [Download PPT](${downloadUrl})
+[Download PPT](${downloadUrl})
 
-⏳ Link expires in 10 minutes.
+Link expires in 24 hours.
 `
 };
+
   } catch (error) {
     console.log("PPT Agent Error:", error);
     return { ...state, response: "Failed to generate presentation." };

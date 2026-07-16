@@ -179,13 +179,13 @@ Rules:
       ...state,
 
 response: `
-# ✅ PDF Generated Successfully
+# PDF Generated Successfully
 
-📄 **${generatedTitle}**
+**${generatedTitle}**
 
-📥 [Download PDF](${downloadUrl})
+[Download PDF](${downloadUrl})
 
-⏳ Link expires in 10 minutes.
+Link expires in 24 hours.
 `.trim()
 
     };

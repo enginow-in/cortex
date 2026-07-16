@@ -97,14 +97,18 @@ ${state.prompt}
       ...state,
 
      response: `
-# 🖼️ Image Generated Successfully
+# Image Generated Successfully
 
 ![Generated Image](${downloadUrl})
 
-📥 [Download Image](${downloadUrl})
+[Download Image](${downloadUrl})
 
-⏳ Link expires in 10 minutes.
-`
+Link expires in 24 hours.
+`,
+      // Structured image reference for Agent Controller to persist to the database.
+      // Without this, result.images is undefined and the Chat Service stores null,
+      // breaking frontend history, media galleries, and conversation previews.
+      images: [downloadUrl],
 
     };
 

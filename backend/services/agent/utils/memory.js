@@ -53,37 +53,40 @@ async(
  const key =
  `conversation:${conversationId}`;
 
- const existing =
- await redis.get(key);
+  const existing =
+  await redis.get(key);
 
- const messages =
- existing
- ? JSON.parse(existing)
- : [];
+  let messages = existing
+    ? JSON.parse(existing)
+    : await getConversationHistory(conversationId);
 
- messages.push({
-  role,
-  content
- });
+  if (!existing && messages.length > 20) {
+    messages = messages.slice(-20);
+  }
 
- if(messages.length > 20){
+  messages.push({
+   role,
+   content
+  });
 
-  messages.shift();
+  if(messages.length > 20){
 
- }
+   messages.shift();
 
- await redis.set(
+  }
 
-  key,
+  await redis.set(
 
-  JSON.stringify(
-   messages
-  ),
+   key,
 
-  "EX",
+   JSON.stringify(
+    messages
+   ),
 
-  86400
+   "EX",
 
- );
+   86400
+
+  );
 
 }

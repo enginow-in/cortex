@@ -141,8 +141,8 @@ Rules:
         }
       );
 
-    doc.end();
-
+    // Attach listeners BEFORE calling doc.end() to prevent the race condition
+    // where the 'end' event fires before the Promise registers its handler
     await new Promise(
       (resolve, reject) => {
 
@@ -155,6 +155,9 @@ Rules:
           "error",
           reject
         );
+
+        // Trigger PDF finalization only after listeners are registered
+        doc.end();
 
       }
     );

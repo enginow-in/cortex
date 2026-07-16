@@ -98,6 +98,16 @@ export const saveMessage =async(req,res)=>{
 export const getMessages =async(req,res)=>{
 
  try{
+  const userId = req.headers["x-user-id"];
+  const conversation = await Conversation.findById(req.params.id);
+  
+  if (!conversation) {
+    return res.status(404).json({ message: "Conversation not found" });
+  }
+
+  if (conversation.userId !== userId) {
+    return res.status(403).json({ message: "Forbidden: You do not own this conversation" });
+  }
 
   const messages =await Message.find({
 
@@ -127,9 +137,20 @@ export const getMessages =async(req,res)=>{
 export const updateConversation=async (req,res)=>{
 try {
     const {conversationId,title}=req.body
-    const conversation=await Conversation.findByIdAndUpdate( conversationId,{
-        title
-    })
+    const userId = req.headers["x-user-id"];
+
+    const conversation = await Conversation.findById(conversationId);
+    
+    if (!conversation) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    if (conversation.userId !== userId) {
+      return res.status(403).json({ message: "Forbidden: You do not own this conversation" });
+    }
+
+    conversation.title = title;
+    await conversation.save();
      res.json(
    conversation
   );

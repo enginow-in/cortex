@@ -266,42 +266,46 @@ console.log(content)
     });
 
   }else{
+    // Fallback: LLM responded with standard markdown code blocks instead of FILE: headers.
+    // Extract all fenced code blocks and push them as artifacts so ArtifactPanel can render.
+    const mdMatches = [
+      ...content.matchAll(/```([\w.-]*)\n([\s\S]*?)```/g)
+    ];
 
-    let fileName = "main.js";
+    if (mdMatches.length > 0) {
+      mdMatches.forEach(match => {
+        const lang = match[1].trim() || "txt";
+        const code = match[2].trim();
 
-    const prompt =
-      state.prompt.toLowerCase();
+        // Derive a sensible filename from the language hint
+        const extMap = {
+          html: "index.html",
+          css: "style.css",
+          javascript: "script.js",
+          js: "script.js",
+          python: "main.py",
+          py: "main.py",
+          java: "Main.java",
+          "c++": "main.cpp",
+          cpp: "main.cpp",
+          typescript: "index.ts",
+          ts: "index.ts",
+        };
+        const fileName = extMap[lang.toLowerCase()] || `main.${lang || "txt"}`;
 
-    if(prompt.includes("html")){
-      fileName = "index.html";
+        files.push({ name: fileName, content: cleanCode(code) });
+      });
     }
-    else if(prompt.includes("css")){
-      fileName = "style.css";
-    }
-    else if(prompt.includes("python")){
-      fileName = "main.py";
-    }
-    else if(prompt.includes("java")){
-      fileName = "Main.java";
-    }
-    else if(prompt.includes("c++")){
-      fileName = "main.cpp";
-    }
-
-   
-
- 
-
   }
 
-
-  if (!content.includes("FILE:")) {
-  return {
-    ...state,
-    response: content,
-    artifacts: []
-  };
-}
+  // If we have no FILE: headers AND no markdown code blocks, return raw markdown response
+  if (files.length === 0) {
+    return {
+      ...state,
+      response: content,
+      artifacts: []
+    };
+  }
 
   return {
 
@@ -323,4 +327,4 @@ console.log(content)
 
   };
 
-};
+};

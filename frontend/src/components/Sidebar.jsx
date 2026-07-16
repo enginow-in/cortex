@@ -22,12 +22,17 @@ const [showBilling, setShowBilling] =useState(false);
     try {
       await api.get("/api/auth/logout");
       dispatch(setUserData(null));
+      dispatch(setConversations([]));
+      dispatch(setSelectedConversation(null));
+      dispatch(setMessages([]));
+      dispatch(setArtifacts([]));
     } catch (error) {
       console.log(error);
     }
   };
 
   useEffect(() => {
+    if (!userData?._id) return;
     const fetchConversations = async () => {
       try {
         const data = await getConversations();

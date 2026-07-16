@@ -1,3 +1,4 @@
+import fs from "fs";
 import redis from "../../../shared/redis/redis.js";
 import { graph } from "../graph/supervisor.graph.js";
 import { addMessage } from "../utils/memory.js";
@@ -17,6 +18,13 @@ async(req,res,next)=>{
    agent
 
 } = req.body;
+
+if ((agent === "vision" || agent === "pdf_rag") && !req.file) {
+    return res.status(400).json({ 
+        success: false, 
+        message: `A file is required to use the ${agent} agent.` 
+    });
+}
 
 console.log(req.body)
 console.log(req.file)
@@ -91,6 +99,14 @@ await axios.post(
 
   next(error)
 
+ } finally {
+  if (req.file && req.file.path) {
+      try {
+          fs.unlinkSync(req.file.path);
+      } catch (err) {
+          console.error("Failed to cleanup temp file:", err);
+      }
+  }
  }
 
 }

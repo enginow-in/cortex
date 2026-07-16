@@ -51,6 +51,9 @@ export const login = async (
             decoded.firebase
               ?.sign_in_provider,
         });
+    } else if (user.plan !== "free" && user.planExpiresAt && user.planExpiresAt < new Date()) {
+      user.plan = "free";
+      await user.save();
     }
 
     const sessionId =
@@ -333,6 +336,29 @@ export const deductCredits = async (req, res) => {
 
             });
 
+        }
+
+        if (user.plan !== "free" && user.planExpiresAt && user.planExpiresAt < new Date()) {
+            user.plan = "free";
+            await user.save();
+
+            const sessionId = await redis.get(`user-session:${user._id}`);
+            if (sessionId) {
+                await redis.set(
+                    `session:${sessionId}`,
+                    JSON.stringify({
+                        userId: user._id,
+                        email: user.email,
+                        avatar: user.avatar,
+                        name: user.name,
+                        plan: user.plan,
+                        credits: user.credits,
+                        totalCredits: user.totalCredits
+                    }),
+                    "EX",
+                    60 * 60 * 24 * 7
+                );
+            }
         }
 
         const requiredCredits =

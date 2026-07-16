@@ -8,18 +8,17 @@ import { deductCredits } from "../utils/deductCredits.js";
 export const chatAgent =
 async(state)=>{
 
-await checkAgentLimit(
+  if (state.agent !== "search") {
+    await checkAgentLimit(
+      state.userId,
+      "chat"
+    );
+  }
+
+  await deductCredits(
     state.userId,
     "chat"
   );
-
-   await deductCredits(
-
-        state.userId,
-
-        "chat"
-
-    );
 
 
  const llm =

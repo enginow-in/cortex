@@ -1,8 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { act } from 'react'
 
 const initialState = {
-  userData:null
+  userData:null,
+  authInitialized:false
 }
 
 export const userSlice = createSlice({
@@ -11,11 +11,14 @@ export const userSlice = createSlice({
   reducers: {
     setUserData:(state,action)=>{
         state.userData=action.payload
+    },
+    setAuthInitialized:(state,action)=>{
+        state.authInitialized=action.payload
     }
   },
 })
 
 // Action creators are generated for each case reducer function
-export const {setUserData} = userSlice.actions
+export const {setUserData,setAuthInitialized} = userSlice.actions
 
 export default userSlice.reducer

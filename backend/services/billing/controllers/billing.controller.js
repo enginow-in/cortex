@@ -153,27 +153,79 @@ export const verifyPayment = async (req, res) => {
 
         }
 
+        // Idempotency guard: if this order's plan/credits were already applied,
+        // return success without crediting again. Retries are therefore safe
+        // and never cause double allocation.
+        if (payment.planUpdated) {
+
+            return res.json({
+
+                success: true,
+
+                message: "Payment already verified"
+
+            });
+
+        }
+
+        // Mark the payment as paid (idempotent to repeat), but do NOT treat the
+        // distributed transaction as complete until the Auth service confirms
+        // the plan update below.
         payment.status = "paid";
 
         payment.paymentId = razorpay_payment_id;
 
         await payment.save();
 
-        await axios.patch(
+        // Cross-service call to apply the plan/credits. If it fails (network
+        // blip, Auth restart, etc.) we keep `planUpdated = false` so the client
+        // can safely retry verification and re-attempt this update, instead of
+        // being permanently stuck in a "charged but not credited" state.
+        try {
 
-    `${process.env.AUTH_SERVICE}/internal/update-plan`,
+            await axios.patch(
 
-    {
+                `${process.env.AUTH_SERVICE}/internal/update-plan`,
 
-        userId: payment.userId,
+                {
 
-        plan: payment.plan,
+                    userId: payment.userId,
 
-        credits: payment.credits
+                    plan: payment.plan,
 
-    }
+                    credits: payment.credits
 
-);
+                }
+
+            );
+
+        }
+
+        catch (updateError) {
+
+            console.log(
+
+                "update-plan failed, verification is retryable:",
+
+                updateError.message
+
+            );
+
+            return res.status(502).json({
+
+                success: false,
+
+                retryable: true,
+
+                message: "Payment received. Applying your plan is taking longer than expected — please retry verification in a moment."
+
+            });
+
+        }
+
+        payment.planUpdated = true;
+
+        await payment.save();
 
         return res.json({
 

@@ -6,6 +6,18 @@ import User from "../models/user.model.js";
 import redis from "../../../shared/redis/redis.js";
 import { app } from "../config/firebase.js";
 
+// In production the session cookie must be sent only over HTTPS, and because
+// the frontend and gateway are served from different origins a real deployment
+// needs SameSite=None (which itself requires Secure). Locally we keep Lax over
+// http so dev works without TLS.
+const isProd = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax"
+};
+
 
 export const login = async (
   req,
@@ -96,11 +108,7 @@ export const login = async (
       sessionId,
 
       {
-        httpOnly: true,
-
-        secure: false,
-
-        sameSite: "lax",
+        ...cookieOptions,
 
         maxAge:
           1000 *
@@ -151,11 +159,7 @@ export const logout =
 
       res.clearCookie(
         "session",
-        {
-          httpOnly: true,
-          secure: false,
-          sameSite: "lax"
-        }
+        cookieOptions
       );
 
       return res.status(200).json({

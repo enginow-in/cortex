@@ -24,7 +24,15 @@ app.use(helmet());
 app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(express.json());
-app.use("/api/auth",proxy(process.env.AUTH_SERVICE))
+// Internal auth endpoints (/internal/*) are meant for service-to-service calls
+// only and must never be reachable through the public gateway. Block them
+// before proxying so they cannot be invoked by external traffic.
+app.use("/api/auth", (req, res, next) => {
+  if (req.path.startsWith("/internal")) {
+    return res.status(404).json({ message: "Not found" });
+  }
+  next();
+}, proxy(process.env.AUTH_SERVICE))
 app.use("/api/me",protect,getCurrentUser)
 app.use("/api/chat",protect,proxyWithUser(process.env.CHAT_SERVICE))
 app.use("/api/agent",protect,proxyWithUser(process.env.AGENT_SERVICE))

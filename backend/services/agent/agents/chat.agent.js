@@ -116,13 +116,22 @@ Formatting:
 
  });
 
- messages.push(
+ const latestMessage = history.at(-1);
+ const promptAlreadyInHistory =
+  latestMessage?.role === "user" &&
+  latestMessage.content === state.prompt;
 
-  new HumanMessage(
-   state.prompt
-  )
+ if (!promptAlreadyInHistory) {
 
- );
+  messages.push(
+
+   new HumanMessage(
+    state.prompt
+   )
+
+  );
+
+ }
 
  const response = await llm.invoke(messages);
 

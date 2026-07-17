@@ -1,5 +1,6 @@
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { refundCredits } from "../utils/refundCredits.js";
 import { searchTool } from "../utils/tavily.js";
 
 
@@ -41,6 +42,9 @@ console.log(results)
  }catch(error){
 
   console.log(error);
+
+  // The credits were deducted up front; refund them since the search failed.
+  await refundCredits(state.userId, "search");
 
   return {
 

@@ -5,6 +5,7 @@ import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { refundCredits } from "../utils/refundCredits.js";
 
 export const imageAgent = async (state) => {
 
@@ -114,6 +115,9 @@ ${state.prompt}
       "Image Agent Error:",
       error
     );
+
+    // The credits were deducted up front; refund them since generation failed.
+    await refundCredits(state.userId, "image");
 
     return {
 

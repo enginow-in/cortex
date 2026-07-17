@@ -416,3 +416,121 @@ export const deductCredits = async (req, res) => {
     }
 
 };
+
+
+
+
+// Credits the agent's cost back to the user when an agent run that already
+// deducted fails. Uses the same COST map as deductCredits and an atomic $inc so
+// concurrent operations stay consistent.
+export const refundCredits = async (req, res) => {
+
+    try {
+
+        const {
+
+            userId,
+
+            agent
+
+        } = req.body;
+
+        const COST = {
+
+             chat:1,
+
+  search:5,
+
+  coding:10,
+
+  pdf:10,
+
+  ppt:10,
+
+  image:10
+
+        };
+
+        const refundAmount =
+        COST[agent] || 1;
+
+        const user = await User.findOneAndUpdate(
+            { _id: userId },
+            { $inc: { credits: refundAmount } },
+            { new: true }
+        );
+
+        if(!user){
+
+            return res.status(404).json({
+
+                success:false,
+
+                message:"User not found"
+
+            });
+
+        }
+
+        const sessionId =
+        await redis.get(
+            `user-session:${user._id}`
+        );
+
+        if(sessionId){
+
+            await redis.set(
+
+                `session:${sessionId}`,
+
+                JSON.stringify({
+
+                    userId:user._id,
+
+                    email:user.email,
+
+                    avatar:user.avatar,
+
+                    name:user.name,
+
+                    plan:user.plan,
+
+                    credits:user.credits,
+
+                    totalCredits:user.totalCredits
+
+                }),
+
+                "EX",
+
+                60*60*24*7
+
+            );
+
+        }
+
+        return res.json({
+
+            success:true,
+
+            credits:user.credits
+
+        });
+
+    }
+
+    catch(error){
+
+        console.log(error);
+
+        return res.status(500).json({
+
+            success:false,
+
+            message:error.message
+
+        });
+
+    }
+
+};

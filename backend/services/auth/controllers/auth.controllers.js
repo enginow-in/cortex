@@ -196,7 +196,25 @@ export const updatePlan = async (req, res) => {
 
     } = req.body;
 
-    const user = await User.findById(userId);
+    // Atomic update so a concurrent deduction (or a second plan update) can't be
+    // silently overwritten by a stale read-modify-write.
+    const user = await User.findOneAndUpdate(
+      { _id: userId },
+      {
+        $set: {
+          plan,
+          planExpiresAt: new Date(
+            Date.now() +
+            30 * 24 * 60 * 60 * 1000
+          )
+        },
+        $inc: {
+          credits,
+          totalCredits: credits
+        }
+      },
+      { new: true }
+    );
 
     if (!user) {
 
@@ -209,24 +227,6 @@ export const updatePlan = async (req, res) => {
       });
 
     }
-
-
-
-    user.plan = plan;
-
-    user.credits += credits;
-
-    user.totalCredits += credits;
-
-    user.planExpiresAt = new Date(
-
-      Date.now() +
-
-      30 * 24 * 60 * 60 * 1000
-
-    );
-
-    await user.save();
 
 
     const sessionId = await redis.get(
@@ -321,24 +321,40 @@ export const deductCredits = async (req, res) => {
 
         };
 
-        const user = await User.findById(userId);
-
-        if(!user){
-
-            return res.status(404).json({
-
-                success:false,
-
-                message:"User not found"
-
-            });
-
-        }
-
         const requiredCredits =
         COST[agent] || 1;
 
-        if(user.credits < requiredCredits){
+        // Atomic deduction: the balance check and the decrement happen in a
+        // single conditional update, so concurrent requests can never both pass
+        // the check and over-spend the same credits.
+        const user = await User.findOneAndUpdate(
+            {
+                _id: userId,
+                credits: { $gte: requiredCredits }
+            },
+            {
+                $inc: { credits: -requiredCredits }
+            },
+            { new: true }
+        );
+
+        if(!user){
+
+            // No document matched — either the user doesn't exist or they don't
+            // have enough credits. Disambiguate for a correct status code.
+            const exists = await User.exists({ _id: userId });
+
+            if(!exists){
+
+                return res.status(404).json({
+
+                    success:false,
+
+                    message:"User not found"
+
+                });
+
+            }
 
             return res.status(400).json({
 
@@ -349,10 +365,6 @@ export const deductCredits = async (req, res) => {
             });
 
         }
-
-        user.credits -= requiredCredits;
-
-        await user.save();
 
         const sessionId =
         await redis.get(

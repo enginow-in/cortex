@@ -1,12 +1,12 @@
 import { useState } from "react";
 import AIBanner from "./AiBanner";
 import ChatInput from "./ChatInput";
-import MessageBubble from "./MessageBubble";
 import MessageList from "./MessageList";
 import Navbar from "./Navbar";
 
 
 function ChatArea() {
+  const [draft,setDraft]=useState("");
   const [banner,setBanner]=useState({
     open:false,
     title:"",
@@ -17,7 +17,7 @@ function ChatArea() {
 
       <Navbar />
 
-      <MessageList />
+      <MessageList onSelectSuggestion={setDraft} />
       <AIBanner
 
    open={banner.open}
@@ -39,6 +39,8 @@ function ChatArea() {
 
      <ChatInput
   setBanner={setBanner}
+  value={draft}
+  setValue={setDraft}
 />
 
     </div>

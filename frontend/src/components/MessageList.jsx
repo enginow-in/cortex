@@ -81,7 +81,7 @@ function GeneratingIndicator() {
   );
 }
 
-export default function MessageList() {
+export default function MessageList({ onSelectSuggestion }) {
 
   const bottomRef = useRef(null);
   const { messages, isLoading } = useSelector(state => state.message);
@@ -142,6 +142,8 @@ if (latestArtifactMessage) {
             {["Write a Netflix clone", "Explain Redis", "Build a dashboard"].map((s) => (
               <button
                 key={s}
+                type="button"
+                onClick={() => onSelectSuggestion(s)}
                 className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3.5 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer"
               >
                 {s}

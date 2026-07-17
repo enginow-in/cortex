@@ -59,6 +59,22 @@ if(state.file){
 
 }
 
+if(state.file){
+
+    if(state.file.mimetype.startsWith("audio/")){
+
+        return{
+
+            ...state,
+
+            agent:"voice"
+
+        };
+
+    }
+
+}
+
 
  const llm =
  getModel("router");

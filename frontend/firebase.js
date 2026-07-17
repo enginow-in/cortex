@@ -6,9 +6,10 @@ import { getAuth, GithubAuthProvider, GoogleAuthProvider } from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey:import.meta.env.VITE_FIREBASE_API_KEY ,
-  // authDomain: add your auth domain,
-  // projectId: add your project id,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  // authDomain is required for OAuth popup providers (Google, GitHub).
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   // storageBucket: add your storage bucket,
   // messagingSenderId: add your,
   // appId: add your

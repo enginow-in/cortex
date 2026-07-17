@@ -40,15 +40,17 @@ console.log(results)
 
  }catch(error){
 
-  console.log(error);
+  console.error("Search provider request failed:", error.message);
 
-  return {
-
-   ...state,
-
-   searchResults:[]
-
+  const searchError = new Error("Search provider unavailable");
+  searchError.status = 502;
+  searchError.data = {
+   success: false,
+   title: "Web Search Unavailable",
+   message: "Live web search is temporarily unavailable. Please try again shortly."
   };
+
+  throw searchError;
 
  }
 

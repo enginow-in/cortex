@@ -36,13 +36,30 @@ const storage = multer.diskStorage({
 
 });
 
+const SPREADSHEET_MIMES = [
+    "text/csv",
+    "application/csv",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+];
+
 const fileFilter=(req,file,cb)=>{
+
+    const name = (file.originalname || "").toLowerCase();
+
+    const isSpreadsheet =
+        SPREADSHEET_MIMES.includes(file.mimetype) ||
+        name.endsWith(".csv") ||
+        name.endsWith(".xlsx") ||
+        name.endsWith(".xls");
 
     if(
 
         file.mimetype==="application/pdf" ||
 
-        file.mimetype.startsWith("image/")
+        file.mimetype.startsWith("image/") ||
+
+        isSpreadsheet
 
     ){
 
@@ -56,7 +73,7 @@ const fileFilter=(req,file,cb)=>{
 
             new Error(
 
-                "Only PDF and Images are allowed."
+                "Only PDF, image, and CSV/Excel files are allowed."
 
             )
 

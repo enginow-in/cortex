@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X } from "lucide-react";
+import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X, BarChart3 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setArtifacts, setIsLoading } from "../redux/message.slice";
 import { sendPrompt } from "../features/agent.api";
@@ -44,7 +44,9 @@ ppt:"Create a presentation about...",
 
 image:"Describe the image...",
 
-search:"Search the web..."
+search:"Search the web...",
+
+data_analysis:"Upload a CSV/Excel file to analyze..."
 
 };
 
@@ -90,6 +92,12 @@ search:"Search the web..."
     id:"search",
     icon:Globe,
     label:"Search"
+  },
+
+  {
+    id:"data_analysis",
+    icon:BarChart3,
+    label:"Data"
   }
 
 ];
@@ -454,7 +462,7 @@ type="file"
 
 hidden
 
-accept=".pdf,image/*"
+accept=".pdf,image/*,.csv,.xlsx,.xls"
 
 onChange={(e)=>{
 

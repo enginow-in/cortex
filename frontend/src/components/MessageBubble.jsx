@@ -5,6 +5,7 @@ import { FiExternalLink, FiX } from "react-icons/fi";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Copy, Check } from "lucide-react";
+import ChartBlock from "./ChartBlock";
 
 function MessageBubble({ role, content ,images}) {
   const isUser = role === "user";
@@ -145,6 +146,16 @@ const markdown = (content || "")
       }
 
       const language = className.replace("language-", "");
+
+      // A ```chart block carries a JSON chart config from the data_analysis
+      // agent; render it as an interactive chart instead of source code.
+      if (language === "chart") {
+        try {
+          return <ChartBlock config={JSON.parse(value)} />;
+        } catch {
+          return null;
+        }
+      }
 
       return (
         <div className="my-4 overflow-hidden rounded-xl border border-white/10 bg-[#111318]">

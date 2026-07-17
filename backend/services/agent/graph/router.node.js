@@ -1,4 +1,5 @@
 import { getModel } from "../utils/model.js";
+import { isSpreadsheetFile } from "../utils/parseTable.js";
 
 export const routerNode =
 async(state)=>{
@@ -56,6 +57,18 @@ if(state.file){
         };
 
     }
+
+}
+
+if(isSpreadsheetFile(state.file)){
+
+    return{
+
+        ...state,
+
+        agent:"data_analysis"
+
+    };
 
 }
 

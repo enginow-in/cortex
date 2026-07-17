@@ -4,6 +4,7 @@ import {
     deductCredits,
  login,
  logout,
+ refundCredits,
  updatePlan
 }
 from "../controllers/auth.controllers.js";
@@ -22,6 +23,13 @@ router.patch(
 "/internal/deduct-credits",
 
 deductCredits
+
+);
+router.patch(
+
+"/internal/refund-credits",
+
+refundCredits
 
 );
 

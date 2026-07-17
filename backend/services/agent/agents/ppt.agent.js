@@ -5,6 +5,7 @@ import { getModel } from "../utils/model.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { refundCredits } from "../utils/refundCredits.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
@@ -378,6 +379,8 @@ const downloadUrl =
 };
   } catch (error) {
     console.log("PPT Agent Error:", error);
+    // The credits were deducted up front; refund them since generation failed.
+    await refundCredits(state.userId, "ppt");
     return { ...state, response: "Failed to generate presentation." };
   }
 };

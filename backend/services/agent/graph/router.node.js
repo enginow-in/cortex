@@ -4,25 +4,6 @@ export const routerNode =
 async(state)=>{
 
 
-if (
-
-    state.agent &&
-
-    state.agent !== "auto"
-
-) {
-
-    return {
-
-        ...state,
-
-        agent: state.agent
-
-    };
-
-}
-
-
 if(state.file){
 
     if(
@@ -56,6 +37,25 @@ if(state.file){
         };
 
     }
+
+}
+
+
+if (
+
+    state.agent &&
+
+    state.agent !== "auto"
+
+) {
+
+    return {
+
+        ...state,
+
+        agent: state.agent
+
+    };
 
 }
 

@@ -20,11 +20,18 @@ const login=async (token)=>{
   }
 }
   const handleGoogleLogin =async () => {
-     const result =
-     await signInWithPopup(auth,googleProvider);
-    
-     const token =await result.user.getIdToken();
-     await login(token)
+    try {
+      const result =
+      await signInWithPopup(auth,googleProvider);
+     
+      const token =await result.user.getIdToken();
+      await login(token)
+    } catch (error) {
+      console.error("Google Login Error:", error);
+      if (error?.code !== "auth/popup-closed-by-user" && error?.code !== "auth/cancelled-popup-request") {
+        alert("Google authentication failed. Please try again.");
+      }
+    }
   };
 
   return (

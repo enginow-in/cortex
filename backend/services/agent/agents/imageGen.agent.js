@@ -110,19 +110,28 @@ ${state.prompt}
 
   } catch (error) {
 
-    console.log(
+    if (error.status && error.data) {
+      throw error;
+    }
+
+    console.error(
       "Image Agent Error:",
-      error
+      error.message
     );
 
-    return {
+    const imageError =
+      new Error(
+        "Image generation service unavailable"
+      );
 
-      ...state,
-
-      response:
-        "❌ Failed to generate image."
-
+    imageError.status = 502;
+    imageError.data = {
+      success: false,
+      title: "Image Generation Unavailable",
+      message: "Image generation is temporarily unavailable. Please try again shortly."
     };
+
+    throw imageError;
 
   }
 

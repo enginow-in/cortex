@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 import router from "./routes/auth.routes.js";
 dotenv.config();
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 const port=process.env.PORT 
 
 

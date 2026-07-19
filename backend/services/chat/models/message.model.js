@@ -44,7 +44,16 @@ new mongoose.Schema({
     ]
   },
 
-  content:String,
+  content: {
+    type: String,
+    required: true,
+    validate: {
+      validator: function(v) {
+        return v && v.trim().length > 0;
+      },
+      message: "Message content cannot be empty or only whitespace"
+    }
+  },
   images:[String],
 
   artifacts:[artifactSchema]

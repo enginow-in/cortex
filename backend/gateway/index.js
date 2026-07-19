@@ -39,8 +39,32 @@ app.get("/", (req, res) => {
 });
 
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(
     `Gateway running on ${port}`
   );
 });
+
+const gracefulShutdown = () => {
+  console.log("🔄 Shutting down gracefully...");
+  server.close(async () => {
+    console.log("✅ HTTP server closed.");
+    try {
+      await redis.quit();
+      console.log("✅ Redis connection closed.");
+      process.exit(0);
+    } catch (err) {
+      console.error("❌ Error during Redis shutdown:", err);
+      process.exit(1);
+    }
+  });
+
+  // Force exit after 10s if not closed
+  setTimeout(() => {
+    console.error("⚠️ Forceful shutdown triggered.");
+    process.exit(1);
+  }, 10000);
+};
+
+process.on("SIGTERM", gracefulShutdown);
+process.on("SIGINT", gracefulShutdown);

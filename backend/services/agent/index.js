@@ -4,7 +4,7 @@ import connectDB from "./config/db.js";
 import router from "./routes/agent.route.js";
 dotenv.config();
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "50kb" }));
 const port=process.env.PORT
 
 app.use("/",router);

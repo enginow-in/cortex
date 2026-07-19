@@ -21,7 +21,14 @@
     "dev:agent": "npm run dev --prefix backend/services/agent",
     "dev:billing": "npm run dev --prefix backend/services/billing",
     "dev:frontend": "npm run dev --prefix frontend",
-    "dev:all": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:chat\" \"npm run dev:agent\" \"npm run dev:billing\" \"npm run dev:frontend\""
+    "dev:all": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:chat\" \"npm run dev:agent\" \"npm run dev:billing\" \"npm run dev:frontend\"",
+    "build:gateway": "npm run build --prefix backend/gateway --if-present",
+    "build:auth": "npm run build --prefix backend/services/auth --if-present",
+    "build:chat": "npm run build --prefix backend/services/chat --if-present",
+    "build:agent": "npm run build --prefix backend/services/agent --if-present",
+    "build:billing": "npm run build --prefix backend/services/billing --if-present",
+    "build:frontend": "npm run build --prefix frontend --if-present",
+    "build:all": "concurrently \"npm run build:gateway\" \"npm run build:auth\" \"npm run build:chat\" \"npm run build:agent\" \"npm run build:billing\" \"npm run build:frontend\""
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

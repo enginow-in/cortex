@@ -8,7 +8,14 @@ export const createOrder = async (req, res) => {
 
   try {
 
-    const { plan } = req.body;
+        const { plan } = req.body;
+
+    if (!plan || typeof plan !== "string" || plan.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Plan ID is required and must be a non-empty string"
+      });
+    }
 
     const userId = req.headers["x-user-id"];
 

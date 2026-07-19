@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { createOrder } from "../features/billing.api";
 import api from "../utils/axios";
+import { appConfig } from "../config/appConfig.js";
 
 export default function BillingDrawer({
   open,
@@ -21,7 +22,7 @@ export default function BillingDrawer({
 
         const options = {
 
-            key: import.meta.env.VITE_RAZORPAY_KEY,
+            key: appConfig.razorpayKey,
 
             amount: data.order.amount,
 

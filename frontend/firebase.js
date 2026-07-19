@@ -4,14 +4,11 @@ import { getAuth, GithubAuthProvider, GoogleAuthProvider } from "firebase/auth";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
+import { appConfig } from "./src/config/appConfig.js";
+
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey:import.meta.env.VITE_FIREBASE_API_KEY ,
-  // authDomain: add your auth domain,
-  // projectId: add your project id,
-  // storageBucket: add your storage bucket,
-  // messagingSenderId: add your,
-  // appId: add your
+  apiKey: appConfig.firebaseApiKey,
 };
 
 // Initialize Firebase

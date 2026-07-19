@@ -1,10 +1,11 @@
 import axios from "axios";
+import { appConfig } from "../config/appConfig.js";
 
 const api =
 axios.create({
 
  baseURL:
- import.meta.env.VITE_SERVER_URL,
+ appConfig.serverUrl,
 
  withCredentials:true
 

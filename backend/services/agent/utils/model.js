@@ -13,11 +13,19 @@ const openRouter = new ChatOpenRouter({
 });
 
 
+if (!process.env.GOOGLE_API_KEY || process.env.GOOGLE_API_KEY.includes("your_google_gemini_api_key") || process.env.GOOGLE_API_KEY.trim() === "") {
+  console.warn("⚠️ Warning: GOOGLE_API_KEY is not configured. Gemini models will fail.");
+}
+
 export const gemini =
   new ChatGoogleGenerativeAI({
     model: "gemini-2.5-flash",
     apiKey: process.env.GOOGLE_API_KEY
   });
+
+if (!process.env.GROQ_API_KEY || process.env.GROQ_API_KEY.includes("your_groq_api_key") || process.env.GROQ_API_KEY.trim() === "") {
+  console.warn("⚠️ Warning: GROQ_API_KEY is not configured. Groq models will fail.");
+}
 
 const groq = new ChatGroq({
   model: "llama-3.3-70b-versatile",

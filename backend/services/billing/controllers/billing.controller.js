@@ -159,21 +159,24 @@ export const verifyPayment = async (req, res) => {
 
         await payment.save();
 
-        await axios.patch(
-
-    `${process.env.AUTH_SERVICE}/internal/update-plan`,
-
-    {
-
-        userId: payment.userId,
-
-        plan: payment.plan,
-
-        credits: payment.credits
-
-    }
-
-);
+        try {
+            await axios.patch(
+                `${process.env.AUTH_SERVICE}/internal/update-plan`,
+                {
+                    userId: payment.userId,
+                    plan: payment.plan,
+                    credits: payment.credits
+                }
+            );
+        } catch (authError) {
+            console.error(`❌ Sync to Auth Service failed for user ${payment.userId}. Reverting payment status to failed_sync. Error:`, authError.message);
+            payment.status = "failed_sync";
+            await payment.save();
+            return res.status(500).json({
+                success: false,
+                message: "Payment signature verified, but failed to sync user credits. Payment marked as failed_sync."
+            });
+        }
 
         return res.json({
 

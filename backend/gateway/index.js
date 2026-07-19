@@ -9,8 +9,10 @@ import { proxyWithUser } from "./utils/proxyWithHeaders.js";
 import { protect } from "./middlewares/auth.middleware.js";
 import { getCurrentUser } from "./controllers/user.controller.js";
 import cookieParser from "cookie-parser"
+import { requestId } from "./middlewares/requestId.middleware.js";
 dotenv.config();
 const app = express();
+app.use(requestId);
 const port=process.env.PORT || 5000
 app.use(cors({
     origin:"http://localhost:5173",

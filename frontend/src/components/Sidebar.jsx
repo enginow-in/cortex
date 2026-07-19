@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon } from "lucide-react";
+import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon, BookOpen } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
@@ -7,17 +7,20 @@ import { createConversation, getConversations } from "../features/conversation.a
 import { addConversation, setConversations, setSelectedConversation } from "../redux/conversation.slice";
 import { getMessages } from "../features/message.api";
 import { setArtifacts, setMessages } from "../redux/message.slice";
-  import BillingDrawer from "./BillingDrawer";
+import BillingDrawer from "./BillingDrawer";
+import KnowledgeBaseDrawer from "./KnowledgeBaseDrawer";
 
 export default function Sidebar() {
   const [hovered, setHovered]     = useState(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
- const [imageError,setImageError]=useState(false)
+  const [imageError, setImageError] = useState(false);
   const { userData } = useSelector(state => state.user);
   const { conversations, selectedConversation } = useSelector(state => state.conversation);
   const dispatch = useDispatch();
-const [showBilling, setShowBilling] =useState(false);
+  const [showBilling, setShowBilling] = useState(false);
+  const [showKB, setShowKB] = useState(false);
+
   const logout = async () => {
     try {
       await api.get("/api/auth/logout");
@@ -51,7 +54,10 @@ const [showBilling, setShowBilling] =useState(false);
     dispatch(setSelectedConversation(conversation));
     const messages = await getMessages(conversation._id);
     dispatch(setMessages(messages));
-     dispatch(setArtifacts(messages.artifacts));
+    const latestArtifactMessage = Array.isArray(messages)
+      ? [...messages].reverse().find(msg => msg.artifacts && msg.artifacts.length > 0)
+      : null;
+    dispatch(setArtifacts(latestArtifactMessage ? latestArtifactMessage.artifacts : []));
   };
 
   const PanelIcon = () => (
@@ -77,6 +83,14 @@ const [showBilling, setShowBilling] =useState(false);
         <Plus size={17} />
       </button>
 
+      <button
+        onClick={() => setShowKB(true)}
+        title="Knowledge Base"
+        className="flex items-center justify-center w-9 h-9 rounded-xl text-indigo-400 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer mt-1"
+      >
+        <BookOpen size={16} />
+      </button>
+
       <div className="flex-1 flex flex-col items-center gap-1 overflow-y-auto w-full px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mt-1">
         {conversations.map((chat) => {
           const isActive = selectedConversation?._id === chat._id;
@@ -97,160 +111,131 @@ const [showBilling, setShowBilling] =useState(false);
       <div className="mt-auto">
         {userData && (
           <div className="relative">
-            {userData.avatar
-              ? <img src={userData.avatar} alt={userData.name} className="w-8 h-8 rounded-[8px] object-cover border-2 border-indigo-500/25" />
-              : <div className="w-8 h-8 rounded-[8px] bg-white/[0.06] flex items-center justify-center"><User size={14} className="text-slate-400" /></div>
-            }
-            <span className="absolute -bottom-px -right-px w-2 h-2 bg-green-500 rounded-full border-[1.5px] border-[#0d0f14] block" />
+            {userData.avatar && !imageError ? (
+              <img
+                src={userData.avatar}
+                alt={userData.name}
+                className="w-8 h-8 rounded-lg object-cover cursor-pointer border border-indigo-500/30"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-slate-400">
+                <User size={14} />
+              </div>
+            )}
           </div>
         )}
       </div>
     </div>
   );
 
-  /* ── Full sidebar content ── */
+  /* ── Sidebar content ── */
   const SidebarContent = () => (
-    <div className="flex flex-col h-full">
-
-      {/* Header */}
-      <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/[0.06]">
-        {/* Desktop collapse */}
+    <div className="flex flex-col h-full py-3">
+      {/* Top Header */}
+      <div className="px-3.5 flex items-center justify-between h-10 mb-2">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-700 flex items-center justify-center text-white font-bold text-xs shadow-md shadow-indigo-500/20">
+            C
+          </div>
+          <span className="text-[14px] font-semibold text-slate-100 tracking-tight">CortexAI</span>
+        </div>
         <button
           onClick={() => setCollapsed(true)}
           className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
         >
           <PanelIcon />
         </button>
+      </div>
 
-        {/* Mobile close */}
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
-        >
-          <X size={15} />
-        </button>
-
-        <span className="text-[16px] font-semibold text-slate-100 tracking-tight flex-1">CortexAI</span>
-
-        <span className="text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide">
-         {userData?.plan ?? "pro"}
-        </span>
-
+      {/* New Chat & KB Buttons */}
+      <div className="px-3 space-y-1 mb-3">
         <button
           onClick={handleCreateConversation}
-          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.07] transition-all duration-150 cursor-pointer shadow-sm"
         >
-          <PenSquare size={14} />
+          <Plus size={16} className="text-indigo-400" />
+          <span>New Chat</span>
+        </button>
+        <button
+          onClick={() => setShowKB(true)}
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/15 border border-indigo-500/20 transition-all duration-150 cursor-pointer"
+        >
+          <BookOpen size={15} className="text-indigo-400" />
+          <span>Knowledge Base</span>
         </button>
       </div>
 
-      {/* New Chat */}
-      <div className="px-4 pt-4 pb-1">
-        <button
-          onClick={handleCreateConversation}
-          className="w-full flex items-center justify-center gap-2 text-sm font-medium text-white bg-gradient-to-br from-indigo-500 to-violet-700 rounded-xl py-[10px] border-none cursor-pointer hover:opacity-90 transition-opacity duration-150"
-        >
-          <Plus size={15} />
-          New Chat
-        </button>
-      </div>
-
-      {
-        conversations.length==0? (
-        
-            <div className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
-                 No recent conversations
-            </div>
-          )
-        :
-        (
-             
- <p className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
-        Recents
-      </p>
-
-        )
-      }
-
-      {/* Section label */}
-     
-      {/* Chat list */}
-      <div className="flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Conversations List */}
+      <div className="flex-1 overflow-y-auto px-3 space-y-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <span className="text-[11px] font-medium text-slate-500 px-2 py-1 block uppercase tracking-wider">Recent Chats</span>
         {conversations.map((chat) => {
           const isActive = selectedConversation?._id === chat._id;
-          const isHov    = hovered === chat._id;
           return (
-            <div
+            <button
               key={chat._id}
               onClick={() => handleSelectConversation(chat)}
-              onMouseEnter={() => setHovered(chat._id)}
-              onMouseLeave={() => setHovered(null)}
-              className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150
-                ${isActive ? "bg-indigo-500/10 border-indigo-500/[0.18]"
-                : isHov   ? "bg-white/[0.05] border-transparent"
-                :            "bg-transparent border-transparent"}`}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all duration-150 border-none cursor-pointer text-left truncate
+                ${isActive ? "bg-indigo-500/15 text-indigo-300 font-medium" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"}`}
             >
-              <div className={`flex items-center justify-center shrink-0 w-[28px] h-[28px] rounded-lg transition-colors duration-150
-                ${isActive ? "bg-indigo-500/15 text-indigo-400" : "bg-white/[0.05] text-slate-500"}`}>
-                <MessageSquare size={13} />
-              </div>
-              <p className={`text-[13px] font-medium truncate ${isActive ? "text-slate-100" : "text-slate-300"}`}>
-                {chat.title}
-              </p>
-            </div>
+              <MessageSquare size={14} className={isActive ? "text-indigo-400 shrink-0" : "text-slate-500 shrink-0"} />
+              <span className="truncate">{chat.title || "Untitled Conversation"}</span>
+            </button>
           );
         })}
       </div>
 
       {/* Divider */}
-      <div className="mx-2.5 h-px bg-white/[0.06]" />
+      <div className="mx-2.5 h-px bg-white/[0.06] my-2" />
 
-      {/* Footer */}
-      <div className="px-3.5 py-3.5">
+      {/* Footer User Info */}
+      <div className="px-3 py-2">
         {userData ? (
-          <div className="flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150">
+          <div className="flex items-center gap-2.5 cursor-pointer rounded-xl px-2.5 py-2 hover:bg-white/[0.05] transition-colors duration-150">
             <div className="relative shrink-0">
-              {
-  !userData?.avatar || imageError ? (
-    <div className="w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
-      <User size={15} className="text-slate-400" />
-    </div>
-  ) : (
-    <img
-      src={userData.avatar}
-      alt={userData.name}
-      className="w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25"
-      onError={() => setImageError(true)}
-    />
-  )
-}
-              <span className="absolute -bottom-px -right-px w-[9px] h-[9px] bg-green-500 rounded-full border-2 border-[#0d0f14] block" />
+              {!userData?.avatar || imageError ? (
+                <div className="w-8 h-8 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
+                  <User size={14} className="text-slate-400" />
+                </div>
+              ) : (
+                <img
+                  src={userData.avatar}
+                  alt={userData.name}
+                  className="w-8 h-8 rounded-[10px] object-cover border border-indigo-500/25"
+                  onError={() => setImageError(true)}
+                />
+              )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[13.5px] font-semibold text-slate-100 truncate">{userData.name}</p>
-              <p className="text-[11px] text-slate-600 mt-px">{userData.plan || "Free Plan"}</p>
+              <p className="text-[13px] font-semibold text-slate-100 truncate">{userData.name}</p>
+              <p className="text-[10.5px] text-slate-500">{userData.plan || "Free Plan"}</p>
             </div>
-            <div className="flex gap-1">
+            <div className="flex items-center gap-1">
               <button
-    onClick={() => setShowBilling(true)}
-    className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150"
->
-    <CoinsIcon size={16}/>
-</button>
-              <button onClick={logout} className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150">
+                onClick={() => setShowKB(true)}
+                title="Knowledge Base"
+                className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-indigo-400 cursor-pointer hover:bg-white/[0.08] transition-all duration-150"
+              >
+                <BookOpen size={15} />
+              </button>
+              <button
+                onClick={() => setShowBilling(true)}
+                title="Billing"
+                className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-amber-500 cursor-pointer hover:bg-white/[0.08] transition-all duration-150"
+              >
+                <CoinsIcon size={15} />
+              </button>
+              <button
+                onClick={logout}
+                title="Logout"
+                className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-500 cursor-pointer hover:bg-white/[0.08] hover:text-slate-300 transition-all duration-150"
+              >
                 <LogOut size={14} />
               </button>
             </div>
           </div>
-        ) : (
-          <div className="px-1">
-            <button className="w-full flex items-center justify-center gap-2 text-sm font-medium text-slate-200 bg-white/[0.05] border border-white/[0.08] rounded-xl py-[11px] cursor-pointer hover:bg-white/[0.08] transition-colors duration-150">
-              Login
-            </button>
-          </div>
-        )}
+        ) : null}
       </div>
-
     </div>
   );
 
@@ -258,7 +243,6 @@ const [showBilling, setShowBilling] =useState(false);
 
   return (
     <>
-      {/* ── Mobile hamburger ── */}
       <button
         onClick={() => setMobileOpen(true)}
         className="lg:hidden fixed top-3.5 left-4 z-50 flex items-center justify-center w-8 h-8 rounded-lg bg-[#0d0f14] border border-white/[0.06] text-slate-400 hover:text-slate-200 transition-colors duration-150 cursor-pointer"
@@ -266,7 +250,6 @@ const [showBilling, setShowBilling] =useState(false);
         <Menu size={16} />
       </button>
 
-      {/* ── Mobile backdrop ── */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
@@ -274,7 +257,6 @@ const [showBilling, setShowBilling] =useState(false);
         />
       )}
 
-      {/* ── Sidebar panel ── */}
       <div className={`
         fixed lg:static inset-y-0 left-0 z-50
         w-[270px] h-screen shrink-0
@@ -285,15 +267,15 @@ const [showBilling, setShowBilling] =useState(false);
         <SidebarContent />
       </div>
 
-<BillingDrawer
+      <BillingDrawer
+        open={showBilling}
+        onClose={() => setShowBilling(false)}
+      />
 
-    open={showBilling}
-
-    onClose={()=>
-        setShowBilling(false)
-    }
-
-/>
+      <KnowledgeBaseDrawer
+        isOpen={showKB}
+        onClose={() => setShowKB(false)}
+      />
     </>
   );
 }

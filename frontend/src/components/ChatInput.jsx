@@ -17,6 +17,7 @@ export default function ChatInput({
 const [isListening, setIsListening] = useState(false);
 
 const recognitionRef = useRef(null);
+const dictationBaseRef = useRef("");
   const dispatch = useDispatch();
   const { selectedConversation } = useSelector(state => state.conversation);
    const { isLoading } = useSelector(state => state.message);
@@ -112,23 +113,16 @@ useEffect(() => {
 
   recognition.onresult = (event) => {
 
-    let transcript = "";
+    const transcript = Array.from(
+      event.results,
+      result => result[0].transcript
+    ).join(" ").trim();
 
-    for (
-
-      let i = event.resultIndex;
-
-      i < event.results.length;
-
-      i++
-
-    ) {
-
-      transcript += event.results[i][0].transcript;
-
-    }
-
-    setValue(transcript);
+    setValue(
+      [dictationBaseRef.current, transcript]
+        .filter(Boolean)
+        .join(" ")
+    );
 
   };
 
@@ -160,6 +154,7 @@ const toggleMic = () => {
 
   } else {
 
+    dictationBaseRef.current = value.trim();
     recognitionRef.current.start();
 
     setIsListening(true);

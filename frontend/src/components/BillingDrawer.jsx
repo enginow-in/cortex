@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Crown, Zap } from "lucide-react";
-import { useState } from "react";
-import { useEffect } from "react";
+import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { createOrder } from "../features/billing.api";
 import api from "../utils/axios";
@@ -12,7 +11,20 @@ export default function BillingDrawer({
 }) {
 
   const {userData}=useSelector(state=>state.user)
+  const [upgradingPlan, setUpgradingPlan] = useState(null);
+  const upgradeInFlightRef = useRef(false);
+
+  const finishUpgrade = () => {
+    upgradeInFlightRef.current = false;
+    setUpgradingPlan(null);
+  };
+
   const handleUpgrade = async (plan) => {
+
+    if (upgradeInFlightRef.current) return;
+
+    upgradeInFlightRef.current = true;
+    setUpgradingPlan(plan);
 
     try {
 
@@ -55,11 +67,23 @@ export default function BillingDrawer({
 
     }
 
+    finally {
+
+        finishUpgrade();
+
+    }
+
 },
 
             theme: {
 
                 color: "#4F46E5"
+
+            },
+
+            modal: {
+
+                ondismiss: finishUpgrade
 
             }
 
@@ -68,6 +92,8 @@ export default function BillingDrawer({
         const razorpay =
             new window.Razorpay(options);
 
+        razorpay.on("payment.failed", finishUpgrade);
+
         razorpay.open();
 
     }
@@ -75,6 +101,8 @@ export default function BillingDrawer({
     catch (error) {
 
         console.log(error);
+
+        finishUpgrade();
 
     }
 
@@ -222,9 +250,13 @@ export default function BillingDrawer({
 
                 </p>
 
-                <button className="mt-4 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 py-2 text-white" onClick={()=>handleUpgrade("starter")}>
+                <button
+                  className="mt-4 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 py-2 text-white"
+                  disabled={Boolean(upgradingPlan)}
+                  onClick={()=>handleUpgrade("starter")}
+                >
 
-                  Upgrade
+                  {upgradingPlan === "starter" ? "Opening checkout…" : "Upgrade"}
 
                 </button>
 
@@ -263,9 +295,13 @@ export default function BillingDrawer({
 
                 </p>
 
-                <button className="mt-4 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 py-2 text-white" onClick={()=>handleUpgrade("pro")}>
+                <button
+                  className="mt-4 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 py-2 text-white"
+                  disabled={Boolean(upgradingPlan)}
+                  onClick={()=>handleUpgrade("pro")}
+                >
 
-                  Upgrade
+                  {upgradingPlan === "pro" ? "Opening checkout…" : "Upgrade"}
 
                 </button>
 

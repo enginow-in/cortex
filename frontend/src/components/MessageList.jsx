@@ -101,33 +101,39 @@ useEffect(() => {
 
   });
 
-}, [messages.length, isLoading]);
+  }, [messages.length, isLoading]);
   useEffect(() => {
-    if (selectedConversation?.title === "New Chat") return;
-    const get = async () => {
-      const data = await getMessages(selectedConversation?._id);
-      dispatch(setMessages(data));
-      const latestArtifactMessage =
-  [...data]
-    .reverse()
-    .find(
-      msg =>
-        msg.artifacts &&
-        msg.artifacts.length > 0
-    );
+    const conversationId = selectedConversation?._id;
+    if (!conversationId) return;
 
-if (latestArtifactMessage) {
+    let isStale = false;
 
-  dispatch(
-    setArtifacts(
-      latestArtifactMessage.artifacts
-    )
-  );
+    const loadMessages = async () => {
+      try {
+        const data = await getMessages(conversationId);
+        if (isStale) return;
 
-}
+        dispatch(setMessages(data));
+        const latestArtifactMessage = [...data]
+          .reverse()
+          .find(msg => msg.artifacts?.length > 0);
+
+        if (latestArtifactMessage) {
+          dispatch(setArtifacts(latestArtifactMessage.artifacts));
+        }
+      } catch (error) {
+        if (!isStale) {
+          console.error("Failed to load conversation messages:", error);
+        }
+      }
     };
-    get();
-  }, [selectedConversation?._id]);
+
+    loadMessages();
+
+    return () => {
+      isStale = true;
+    };
+  }, [selectedConversation?._id, dispatch]);
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

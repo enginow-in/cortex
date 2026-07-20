@@ -8,6 +8,7 @@ export default function AIBanner({
   open,
   title,
   message,
+  notificationKey,
   onClose
 }) {
 
@@ -23,7 +24,7 @@ export default function AIBanner({
 
   return ()=>clearTimeout(timer);
 
-},[open]);
+},[open, notificationKey, onClose]);
 
   return (
 

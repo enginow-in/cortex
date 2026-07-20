@@ -30,6 +30,18 @@ setSelectedFile
 
 ]=useState(null);
 
+const clearSelectedFile = () => {
+
+  setSelectedFile(null);
+
+  if (fileRef.current) {
+
+    fileRef.current.value = "";
+
+  }
+
+};
+
    const placeholders={
 
 auto:"Ask CortexAI...",
@@ -221,7 +233,7 @@ if(selectedFile){
 
 }
 
-setSelectedFile(null)
+clearSelectedFile()
 
       const data = await sendPrompt(formData);
     console.log(data)
@@ -399,13 +411,7 @@ KB
 
 <button
 
-onClick={()=>{
-
-setSelectedFile(null);
-
-fileRef.current.value="";
-
-}}
+onClick={clearSelectedFile}
 
 className="ml-2"
 

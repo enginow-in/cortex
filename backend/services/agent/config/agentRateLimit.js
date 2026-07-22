@@ -5,13 +5,18 @@ import redis from "../../../shared/redis/redis.js";
 const LIMITS = {
   chat: 20,
   coding: 5,
+  database: 5,
+  api_designer: 5,
   pdf: 5,
   ppt: 5,
   image: 3,
-  search:5
+  search: 5
 };
 
 export const checkAgentLimit = async (userId, agent) => {
+  if (!userId || String(userId).startsWith("demo-")) {
+    return { remaining: 999, limit: 999 };
+  }
 
   const max = LIMITS[agent] ?? LIMITS.chat;
 

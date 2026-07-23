@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { addMessage, setArtifacts, setIsLoading } from "../redux/message.slice";
-import { sendPrompt } from "../features/agent.api";
+import { addMessage, setArtifacts, setIsLoading, setStreamingStatus, appendStreamingToken } from "../redux/message.slice";
+import { sendPromptStream } from "../features/agent.api";
 import { Mic, MicOff } from "lucide-react";
 import { useEffect } from "react";
 import { createConversation, updateConversations } from "../features/conversation.api";
@@ -223,25 +223,14 @@ if(selectedFile){
 
 setSelectedFile(null)
 
-      const data = await sendPrompt(formData);
-    console.log(data)
-     dispatch(
-  addMessage({
-    role: "assistant",
-    content: data.answer,
-    images:data.images
-  })
-);
-
-console.log(data)
-
-if(data.artifacts){
-  dispatch(
-    setArtifacts(
-      data.artifacts
-    )
-  );
-}}
+      dispatch(addMessage({ role: "assistant", content: "" }));
+      await sendPromptStream(formData, (type, data) => {
+        if (type === "status") dispatch(setStreamingStatus(data.agent));
+        if (type === "token") dispatch(appendStreamingToken(data.token));
+        if (type === "done") dispatch(setArtifacts(data.artifacts || []));
+        if (type === "error") throw new Error(data.message);
+      });
+    }
 catch(error){
 
   setBanner({
@@ -261,6 +250,7 @@ catch(error){
 }
   finally {
        dispatch(setIsLoading(false));
+       dispatch(setStreamingStatus(null));
     }
   };
 

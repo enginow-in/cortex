@@ -34,6 +34,28 @@ function NeuralPulse() {
 
 const THINKING_LABELS = ["Thinking", "Analyzing", "Reasoning", "Generating"];
 
+const AGENT_LABELS = {
+  router: "⚡ Router",
+  search: "🌐 Search",
+  coding: "💻 Code",
+  chat: "💬 Chat",
+  pdf: "📄 PDF",
+  pdf_rag: "📚 PDF Search",
+  ppt: "📊 Slides",
+  image: "🎨 Image",
+  vision: "👁 Vision"
+};
+
+function AgentStatusBadge({ status }) {
+  if (!status) return null;
+  return (
+    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-indigo-400/20 bg-indigo-400/10 text-xs text-indigo-300">
+      <span className="h-1.5 w-1.5 rounded-full bg-indigo-300 animate-pulse" />
+      {AGENT_LABELS[status] || status}
+    </div>
+  );
+}
+
 function GeneratingIndicator() {
   const [labelIndex, setLabelIndex] = useState(0);
 
@@ -84,7 +106,7 @@ function GeneratingIndicator() {
 export default function MessageList() {
 
   const bottomRef = useRef(null);
-  const { messages, isLoading } = useSelector(state => state.message);
+  const { messages, isLoading, streamingStatus } = useSelector(state => state.message);
   const { selectedConversation } = useSelector(state => state.conversation);
   const dispatch = useDispatch();
 useEffect(() => {
@@ -168,7 +190,10 @@ if (latestArtifactMessage) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <GeneratingIndicator />
+              <div className="flex flex-col items-start gap-2">
+                <AgentStatusBadge status={streamingStatus} />
+                <GeneratingIndicator />
+              </div>
             </motion.div>
           )}
         

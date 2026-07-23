@@ -116,14 +116,6 @@ Formatting:
 
  });
 
- messages.push(
-
-  new HumanMessage(
-   state.prompt
-  )
-
- );
-
  const response = await llm.invoke(messages);
 
 

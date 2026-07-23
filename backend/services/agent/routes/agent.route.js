@@ -1,5 +1,5 @@
 import express from "express";
-import { chat } from "../controllers/agent.controller.js";
+import { chat, streamChat } from "../controllers/agent.controller.js";
 import multer from "../config/multer.js";
 
 
@@ -11,6 +11,12 @@ router.post(
  "/chat",
  multer.single("file"),
  chat
+);
+
+router.post(
+ "/chat/stream",
+ multer.single("file"),
+ streamChat
 );
 
 export default router;

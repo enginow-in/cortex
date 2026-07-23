@@ -11,10 +11,19 @@ export const messageSlice = createSlice({
   name: 'message',
   initialState,
   reducers: {
-    setMessages:(state,action)=>{
+   setMessages:(state,action)=>{
 
    state.messages =action.payload;
 
+  },
+  appendStreamingToken: (state, action) => {
+    const lastMessage = state.messages[state.messages.length - 1];
+    if (lastMessage?.role === "assistant") {
+      lastMessage.content += action.payload;
+    }
+  },
+  setStreamingStatus: (state, action) => {
+    state.streamingStatus = action.payload;
   },
 
   addMessage:(state,action)=>{
@@ -35,6 +44,6 @@ export const messageSlice = createSlice({
 })
 
 // Action creators are generated for each case reducer function
-export const {setMessages,addMessage,setIsLoading,setArtifacts} = messageSlice.actions
+export const {setMessages,addMessage,setIsLoading,setArtifacts,appendStreamingToken,setStreamingStatus} = messageSlice.actions
 
 export default messageSlice.reducer

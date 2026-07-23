@@ -42,7 +42,8 @@ const fileFilter=(req,file,cb)=>{
 
         file.mimetype==="application/pdf" ||
 
-        file.mimetype.startsWith("image/")
+        file.mimetype.startsWith("image/") ||
+        file.mimetype === "text/plain"
 
     ){
 

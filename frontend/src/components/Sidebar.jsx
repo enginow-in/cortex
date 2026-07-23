@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon } from "lucide-react";
+import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon, Database } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
@@ -8,6 +8,7 @@ import { addConversation, setConversations, setSelectedConversation } from "../r
 import { getMessages } from "../features/message.api";
 import { setArtifacts, setMessages } from "../redux/message.slice";
   import BillingDrawer from "./BillingDrawer";
+import KnowledgeBaseDrawer from "./KnowledgeBaseDrawer";
 
 export default function Sidebar() {
   const [hovered, setHovered]     = useState(null);
@@ -18,6 +19,7 @@ export default function Sidebar() {
   const { conversations, selectedConversation } = useSelector(state => state.conversation);
   const dispatch = useDispatch();
 const [showBilling, setShowBilling] =useState(false);
+const [showKnowledgeBase, setShowKnowledgeBase] = useState(false);
   const logout = async () => {
     try {
       await api.get("/api/auth/logout");
@@ -153,6 +155,9 @@ const [showBilling, setShowBilling] =useState(false);
           <Plus size={15} />
           New Chat
         </button>
+      </div>
+      <div className="px-4 pt-2">
+        <button onClick={() => setShowKnowledgeBase(true)} className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/[0.08] py-2.5 text-sm text-slate-400 hover:text-white hover:bg-white/[0.05]"><Database size={15} /> Knowledge Base</button>
       </div>
 
       {
@@ -294,6 +299,7 @@ const [showBilling, setShowBilling] =useState(false);
     }
 
 />
+<KnowledgeBaseDrawer open={showKnowledgeBase} onClose={() => setShowKnowledgeBase(false)} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X } from "lucide-react";
+import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText, Database, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setArtifacts, setIsLoading, setStreamingStatus, appendStreamingToken } from "../redux/message.slice";
 import { sendPromptStream } from "../features/agent.api";
@@ -44,7 +44,9 @@ ppt:"Create a presentation about...",
 
 image:"Describe the image...",
 
-search:"Search the web..."
+search:"Search the web...",
+
+knowledge:"Ask your knowledge base..."
 
 };
 
@@ -90,6 +92,12 @@ search:"Search the web..."
     id:"search",
     icon:Globe,
     label:"Search"
+  },
+
+  {
+    id:"knowledge",
+    icon:Database,
+    label:"Knowledge"
   }
 
 ];

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../utils/axios";
@@ -17,6 +17,7 @@ export default function Sidebar() {
   const { userData } = useSelector(state => state.user);
   const { conversations, selectedConversation } = useSelector(state => state.conversation);
   const dispatch = useDispatch();
+  const messageRequestRef = useRef(0);
 const [showBilling, setShowBilling] =useState(false);
   const logout = async () => {
     try {
@@ -47,11 +48,32 @@ const [showBilling, setShowBilling] =useState(false);
   };
 
   const handleSelectConversation = async (conversation) => {
+    if (selectedConversation?._id === conversation._id) {
+      return;
+    }
+
     setMobileOpen(false);
     dispatch(setSelectedConversation(conversation));
-    const messages = await getMessages(conversation._id);
-    dispatch(setMessages(messages));
-     dispatch(setArtifacts(messages.artifacts));
+
+    const requestId = ++messageRequestRef.current;
+    dispatch(setMessages([]));
+    dispatch(setArtifacts([]));
+
+    try {
+      const messages = await getMessages(conversation._id);
+
+      // Ignore a slower response if the user has already selected another chat.
+      if (requestId !== messageRequestRef.current) {
+        return;
+      }
+
+      dispatch(setMessages(messages));
+      dispatch(setArtifacts(messages.artifacts ?? []));
+    } catch (error) {
+      if (requestId === messageRequestRef.current) {
+        console.log(error);
+      }
+    }
   };
 
   const PanelIcon = () => (

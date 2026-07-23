@@ -6,7 +6,7 @@ from "./s3.js";
 
 export const uploadToS3 =
 async (
-  buffer,
+  body,
   fileName,
   contentType
 ) => {
@@ -20,7 +20,7 @@ async (
         fileName,
 
       Body:
-        buffer,
+        body,
 
       ContentType:
         contentType

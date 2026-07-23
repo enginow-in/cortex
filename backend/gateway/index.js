@@ -11,6 +11,17 @@ import { getCurrentUser } from "./controllers/user.controller.js";
 import cookieParser from "cookie-parser"
 dotenv.config();
 const app = express();
+
+// Prevent HTTP Header Spoofing by stripping all client-supplied x-user headers
+app.use((req, res, next) => {
+  Object.keys(req.headers).forEach((key) => {
+    if (key.toLowerCase().startsWith("x-user-")) {
+      delete req.headers[key];
+    }
+  });
+  next();
+});
+
 const port=process.env.PORT || 5000
 app.use(cors({
     origin:"http://localhost:5173",

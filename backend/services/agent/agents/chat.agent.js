@@ -32,11 +32,24 @@ await checkAgentLimit(
 
  
 
-const searchContext = state.searchResults
+const formatSearchResults = (results) => {
+  if (!results) return "";
+  const entries = Array.isArray(results) ? results : [results];
+  return entries.map((result, index) => {
+    if (typeof result === "string") return `${index + 1}. ${result}`;
+    const title = result.title || result.name || "Search result";
+    const content = result.content || result.snippet || result.text || JSON.stringify(result);
+    const url = result.url ? `\nURL: ${result.url}` : "";
+    return `${index + 1}. ${title}${url}\n${content}`;
+  }).join("\n\n");
+};
+
+const formattedSearchResults = formatSearchResults(state.searchResults);
+const searchContext = formattedSearchResults
   ? `
 Web Search Results:
 
-${state.searchResults}
+${formattedSearchResults}
 
 Answer the user using only the above search results.
 `

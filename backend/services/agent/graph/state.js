@@ -4,37 +4,64 @@ export const AgentState =
 Annotation.Root({
 
  prompt:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+   default: () => ""
+ }),
 
  conversationId:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  userId:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  agent:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  response:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  images:
-  Annotation(),
+  Annotation({
+    reducer: (x, y) => (y ? (x ? [...new Set([...x, ...y])] : y) : x),
+    default: () => []
+  }),
  model:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
   file:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  artifacts:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => (y ? (x ? [...x, ...y] : y) : x),
+   default: () => []
+ }),
 
  searchResults:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  codeContext:
- Annotation(),
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ }),
 
  pdfContext:
- Annotation()
+ Annotation({
+   reducer: (x, y) => y ?? x,
+ })
 
 });

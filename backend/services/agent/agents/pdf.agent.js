@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import { PassThrough } from "stream";
 import { getModel } from "../utils/model.js";
 
 import { uploadToS3 } from "../utils/uploadToS3.js";
@@ -84,11 +85,8 @@ Rules:
         }
       });
 
-    const chunks = [];
-
-    doc.on("data", chunk => {
-      chunks.push(chunk);
-    });
+    const passThrough = new PassThrough();
+    doc.pipe(passThrough);
 
     // Cover Title
 
@@ -143,27 +141,8 @@ Rules:
 
     doc.end();
 
-    await new Promise(
-      (resolve, reject) => {
-
-        doc.on(
-          "end",
-          resolve
-        );
-
-        doc.on(
-          "error",
-          reject
-        );
-
-      }
-    );
-
-    const pdfBuffer =
-      Buffer.concat(chunks);
-
     await uploadToS3(
-      pdfBuffer,
+      passThrough,
       fileName,
       "application/pdf"
     );

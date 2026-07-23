@@ -8,15 +8,18 @@ import { ChatOpenRouter } from "@langchain/openrouter";
 const openRouter = new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
   temperature: 0,
-  maxTokens:2500
-  // other params...
+  maxTokens:2500,
+  timeout: 15000, // 15s timeout bound
+  maxRetries: 2
 });
 
 
 export const gemini =
   new ChatGoogleGenerativeAI({
     model: "gemini-2.5-flash",
-    apiKey: process.env.GOOGLE_API_KEY
+    apiKey: process.env.GOOGLE_API_KEY,
+    timeout: 15000, // 15s timeout bound
+    maxRetries: 2
   });
 
 const groq = new ChatGroq({
@@ -24,8 +27,8 @@ const groq = new ChatGroq({
   temperature: 0,
   maxTokens: undefined,
   maxRetries: 2,
-  // other params...
-})
+  timeout: 15000 // 15s timeout bound
+});
 
 
 export const getModel =

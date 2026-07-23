@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "knowledge") {
+        return { ...state, agent: "pdf_rag" };
+    }
+
     return {
 
         ...state,

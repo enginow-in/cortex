@@ -160,20 +160,18 @@ export const verifyPayment = async (req, res) => {
         await payment.save();
 
         await axios.patch(
-
-    `${process.env.AUTH_SERVICE}/internal/update-plan`,
-
-    {
-
-        userId: payment.userId,
-
-        plan: payment.plan,
-
-        credits: payment.credits
-
-    }
-
-);
+          `${process.env.AUTH_SERVICE}/internal/update-plan`,
+          {
+            userId: payment.userId,
+            plan: payment.plan,
+            credits: payment.credits
+          },
+          {
+            headers: {
+              "x-internal-token": process.env.INTERNAL_SERVICE_SECRET || "fallback_cortex_internal_secret_key"
+            }
+          }
+        );
 
         return res.json({
 

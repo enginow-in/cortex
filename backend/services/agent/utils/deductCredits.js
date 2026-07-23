@@ -11,17 +11,16 @@ export const deductCredits = async (
     try {
 
         await axios.patch(
-
             `${process.env.AUTH_SERVICE}/internal/deduct-credits`,
-
             {
-
                 userId,
-
                 agent
-
+            },
+            {
+                headers: {
+                    "x-internal-token": process.env.INTERNAL_SERVICE_SECRET || "fallback_cortex_internal_secret_key"
+                }
             }
-
         );
 
     }

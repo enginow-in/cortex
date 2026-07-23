@@ -99,9 +99,13 @@ Rules:
 
     };
 
-  }
-
-  finally {
+  } catch (error) {
+    console.error("Vision Agent Error:", error);
+    return {
+      ...state,
+      response: error.data?.message || error.message || "❌ Failed to analyze image."
+    };
+  } finally {
 
     if(state.file){
 

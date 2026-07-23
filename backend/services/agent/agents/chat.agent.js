@@ -5,55 +5,40 @@ import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
 
 
-export const chatAgent =
-async(state)=>{
-
-await checkAgentLimit(
-    state.userId,
-    "chat"
-  );
-
-   await deductCredits(
-
-        state.userId,
-
-        "chat"
-
+export const chatAgent = async (state) => {
+  try {
+    await checkAgentLimit(
+      state.userId,
+      "chat"
     );
 
+    await deductCredits(
+      state.userId,
+      "chat"
+    );
 
- const llm =
- getModel("chat");
+    const llm = getModel("chat");
 
- const history =
- await getMemory(
-  state.conversationId
- );
+    const history = await getMemory(
+      state.conversationId
+    );
 
- 
-
-const searchContext = state.searchResults
-  ? `
+    const searchContext = state.searchResults
+      ? `
 Web Search Results:
 
 ${state.searchResults}
 
 Answer the user using only the above search results.
 `
-  : ""
+      : "";
 
-
-
-
- const messages = [
-
-  new SystemMessage(
+    const messages = [
+      new SystemMessage(
 `
 You are CortexAI, an intelligent AI assistant.
 
 ${searchContext}
-
-
 
 If searchContext exists:
 
@@ -75,69 +60,42 @@ Formatting:
 - Keep paragraphs short and readable.
 - Never write headings and content on the same line.
 - Never generate large walls of text.
-
-
-
-
 `
-  )
+      )
+    ];
 
- ];
+    history.forEach((msg) => {
+      if (msg.role === "user") {
+        messages.push(
+          new HumanMessage(msg.content)
+        );
+      }
 
- history.forEach((msg)=>{
+      if (msg.role === "assistant") {
+        messages.push(
+          new AIMessage(msg.content)
+        );
+      }
+    });
 
-  if(
-   msg.role === "user"
-  ){
+    messages.push(
+      new HumanMessage(state.prompt)
+    );
 
-   messages.push(
+    const response = await llm.invoke(messages);
 
-    new HumanMessage(
-     msg.content
-    )
+    const images = state.searchResults?.images || [];
 
-   );
-
+    return {
+      ...state,
+      response: response.content,
+      images: images
+    };
+  } catch (error) {
+    console.error("Chat Agent Error:", error);
+    return {
+      ...state,
+      response: error.data?.message || error.message || "❌ Failed to process chat request."
+    };
   }
-
-  if(
-   msg.role === "assistant"
-  ){
-
-   messages.push(
-
-    new AIMessage(
-     msg.content
-    )
-
-   );
-
-  }
-
- });
-
- messages.push(
-
-  new HumanMessage(
-   state.prompt
-  )
-
- );
-
- const response = await llm.invoke(messages);
-
-
-
-const images = state.searchResults?.images || [];
-
-
-
-return {
-  ...state,
-
-  response:response.content,
-  images:images
-  
-};
-
 };

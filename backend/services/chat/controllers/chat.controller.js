@@ -95,32 +95,34 @@ export const saveMessage =async(req,res)=>{
 
 
 
-export const getMessages =async(req,res)=>{
+export const getMessages = async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 50;
+    const page = parseInt(req.query.page) || 1;
+    const skip = (page - 1) * limit;
 
- try{
+    const messages = await Message.find({
+      conversationId: req.params.id
+    })
+    .sort({
+      createdAt: 1
+    })
+    .skip(skip)
+    .limit(limit);
 
-  const messages =await Message.find({
+    const totalCount = await Message.countDocuments({
+      conversationId: req.params.id
+    });
 
-   conversationId:
-   req.params.id
+    res.set("x-total-count", totalCount.toString());
+    res.set("x-has-more", (skip + messages.length < totalCount).toString());
 
-  })
-  .sort({
-   createdAt:1
-  });
-
-  res.json(
-   messages
-  );
-
- }catch(error){
-
-  res.status(500).json({
-   message:error.message
-  });
-
- }
-
+    res.json(messages);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
 }
 
 

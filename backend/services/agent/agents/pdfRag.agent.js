@@ -11,6 +11,7 @@ import { getModel }
 from "../utils/model.js";
 import { QdrantVectorStore } from "@langchain/qdrant";
 export const pdfRagAgent = async (state) => {
+  let collectionName;
 
   try {
 
@@ -48,7 +49,7 @@ export const pdfRagAgent = async (state) => {
 
       ]);
 
-   const collectionName =
+   collectionName =
 `pdf-${Date.now()}`;
 
 const vectorStore =await createVectorStore(

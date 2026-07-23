@@ -288,14 +288,20 @@ console.log(content)
       fileName = "main.cpp";
     }
 
-   
+    const fencedBlock = content.match(/```(?:[\w+#.-]+)?\s*\n?([\s\S]*?)```/);
+    const reviewRequest = ["review", "explain", "debug", "optimize", "refactor"].some((word) => prompt.includes(word));
 
- 
+    if (fencedBlock && !reviewRequest) {
+      files.push({
+        name: fileName,
+        content: cleanCode(fencedBlock[1]),
+      });
+    }
 
   }
 
 
-  if (!content.includes("FILE:")) {
+  if (!files.length) {
   return {
     ...state,
     response: content,

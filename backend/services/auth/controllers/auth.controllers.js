@@ -321,38 +321,28 @@ export const deductCredits = async (req, res) => {
 
         };
 
-        const user = await User.findById(userId);
+                const requiredCredits = COST[agent] || 1;
+
+        // Atomic transaction check and decrement to prevent concurrent race conditions
+        const user = await User.findOneAndUpdate(
+          { _id: userId, credits: { $gte: requiredCredits } },
+          { $inc: { credits: -requiredCredits } },
+          { new: true }
+        );
 
         if(!user){
-
-            return res.status(404).json({
-
-                success:false,
-
-                message:"User not found"
-
-            });
-
-        }
-
-        const requiredCredits =
-        COST[agent] || 1;
-
-        if(user.credits < requiredCredits){
-
+            const checkUser = await User.findById(userId);
+            if (!checkUser) {
+                return res.status(404).json({
+                    success:false,
+                    message:"User not found"
+                });
+            }
             return res.status(400).json({
-
                 success:false,
-
                 message:"Not enough credits."
-
             });
-
         }
-
-        user.credits -= requiredCredits;
-
-        await user.save();
 
         const sessionId =
         await redis.get(

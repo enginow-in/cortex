@@ -36,6 +36,18 @@ export const getModel =
       case "coding":
         return openRouter;
 
+      case "database":
+        return openRouter;
+
+      case "api_designer":
+        return openRouter;
+
+      case "security_auditor":
+        return openRouter;
+
+      case "devops_agent":
+        return openRouter;
+
       case "image":
         return groq;
 

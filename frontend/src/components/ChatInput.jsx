@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X } from "lucide-react";
+import { Send, Paperclip, Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText, X, Workflow, Database } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setArtifacts, setIsLoading } from "../redux/message.slice";
 import { sendPrompt } from "../features/agent.api";
@@ -38,13 +38,19 @@ chat:"Chat with CortexAI...",
 
 coding:"Describe the software you want...",
 
+database:"Design database schema, ERD & Prisma models...",
+
+api_designer:"Design REST API specs, Postman collections & mock studio...",
+
 pdf:"Generate a PDF about...",
 
 ppt:"Create a presentation about...",
 
 image:"Describe the image...",
 
-search:"Search the web..."
+search:"Search the web...",
+
+team_workflow:"Execute Multi-Agent Team Workflow (Research → Build Prototype → Create Deck)..."
 
 };
 
@@ -57,6 +63,12 @@ search:"Search the web..."
   },
 
   {
+    id:"team_workflow",
+    icon:Workflow,
+    label:"Team Workflow"
+  },
+
+  {
     id:"chat",
     icon:MessageSquare,
     label:"Chat"
@@ -66,6 +78,18 @@ search:"Search the web..."
     id:"coding",
     icon:Code2,
     label:"Coding"
+  },
+
+  {
+    id:"database",
+    icon:Database,
+    label:"Database"
+  },
+
+  {
+    id:"api_designer",
+    icon:Globe,
+    label:"API Studio"
   },
 
   {

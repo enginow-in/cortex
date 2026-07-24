@@ -47,7 +47,8 @@ new mongoose.Schema({
   content:String,
   images:[String],
 
-  artifacts:[artifactSchema]
+  artifacts:[artifactSchema],
+  chart:mongoose.Schema.Types.Mixed
 
 },{
   timestamps:true

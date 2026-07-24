@@ -36,6 +36,7 @@ import { pptAgent } from "../agents/ppt.agent.js";
 import { imageAgent } from "../agents/imageGen.agent.js";
 import { visionAgent } from "../agents/vision.agent.js";
 import { pdfRagAgent } from "../agents/pdfRag.agent.js";
+import { dataAnalysisAgent } from "../agents/dataAnalysis.agent.js";
 
 const workflow =
 new StateGraph(
@@ -82,6 +83,7 @@ workflow.addNode(
  "pdf_rag",
  pdfRagAgent
 );
+workflow.addNode("data_analysis", dataAnalysisAgent);
 workflow.addEdge(
  "__start__",
  "router"
@@ -112,8 +114,11 @@ workflow.addConditionalEdges(
 
     case "vision":
     return "vision";
-    case "pdf_rag":
+   case "pdf_rag":
     return "pdf_rag";
+
+   case "data_analysis":
+    return "data_analysis";
 
    default:
     return "chat";
@@ -134,7 +139,8 @@ workflow.addConditionalEdges(
    ppt:"ppt",
    image:"image",
    vision:"vision",
-   pdf_rag:"pdf_rag"
+   pdf_rag:"pdf_rag",
+   data_analysis:"data_analysis"
 
  }
 
@@ -177,6 +183,7 @@ workflow.addEdge(
     "pdf_rag",
     "__end__"
 );
+workflow.addEdge("data_analysis", "__end__");
 
 export const graph =
 workflow.compile();

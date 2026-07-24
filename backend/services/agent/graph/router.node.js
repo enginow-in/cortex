@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "data_analysis") {
+        return { ...state, agent: "data_analysis" };
+    }
+
     return {
 
         ...state,
@@ -24,6 +28,10 @@ if (
 
 
 if(state.file){
+
+    if (state.file.mimetype === "text/csv" || state.file.originalname?.toLowerCase().endsWith(".csv")) {
+        return { ...state, agent: "data_analysis" };
+    }
 
     if(
 

@@ -433,6 +433,12 @@ className="text-slate-500 hover:text-white"
         <textarea
           value={value}
           onChange={e => setValue(e.target.value)}
+          onKeyDown={event => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              if (!isLoading) handleSend();
+            }
+          }}
           placeholder={
 placeholders[selectedAgent]
 }

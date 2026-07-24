@@ -71,7 +71,8 @@ await axios.post(
   content:result.response,
   images:result.images,
   artifacts:
-  result.artifacts || []
+  result.artifacts || [],
+  audioUrl: result.audioUrl
  }
 )
 
@@ -83,7 +84,8 @@ await axios.post(
  result.response,
  images:result.images,
  artifacts:
- result.artifacts || []
+ result.artifacts || [],
+ audioUrl: result.audioUrl
 
 });
 

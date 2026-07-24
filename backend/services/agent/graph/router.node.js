@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "voice") {
+        return { ...state, agent: "voice" };
+    }
+
     return {
 
         ...state,
@@ -24,6 +28,10 @@ if (
 
 
 if(state.file){
+
+    if (state.file.mimetype.startsWith("audio/")) {
+        return { ...state, agent: "voice" };
+    }
 
     if(
 

@@ -6,7 +6,7 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Copy, Check } from "lucide-react";
 
-function MessageBubble({ role, content ,images}) {
+function MessageBubble({ role, content ,images, audioUrl}) {
   const isUser = role === "user";
   const [lightboxSrc, setLightboxSrc] = useState(null);
 const [copiedCode, setCopiedCode] = useState("");
@@ -50,7 +50,7 @@ const markdown = (content || "")
             />
         ))}
     </div>
-)}<ReactMarkdown
+)}{audioUrl && <audio controls className="my-3 w-full" src={audioUrl} />}<ReactMarkdown
   remarkPlugins={[remarkGfm]}
   components={{
     h1: ({ children }) => (

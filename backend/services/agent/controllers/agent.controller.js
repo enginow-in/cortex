@@ -2,6 +2,7 @@ import redis from "../../../shared/redis/redis.js";
 import { graph } from "../graph/supervisor.graph.js";
 import { addMessage } from "../utils/memory.js";
 import axios from "axios"
+import { rememberExchange } from "../utils/personaMemory.js";
 
 export const chat =
 async(req,res,next)=>{
@@ -74,6 +75,12 @@ await axios.post(
   result.artifacts || []
  }
 )
+
+  rememberExchange(
+    req.headers["x-user-id"],
+    prompt,
+    result.response
+  ).catch((error) => console.log("Persona memory update failed:", error.message));
 
   return res.json({
 

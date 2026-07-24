@@ -104,7 +104,8 @@ ${state.prompt}
 📥 [Download Image](${downloadUrl})
 
 ⏳ Link expires in 10 minutes.
-`
+`,
+      images: [downloadUrl]
 
     };
 

@@ -171,7 +171,8 @@ export const verifyPayment = async (req, res) => {
 
         credits: payment.credits
 
-    }
+    },
+    { headers: { "x-internal-service-key": process.env.INTERNAL_SERVICE_KEY } }
 
 );
 

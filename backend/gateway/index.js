@@ -24,6 +24,9 @@ app.use(helmet());
 app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(express.json());
+app.use("/api/auth/internal", (req, res) => {
+  res.status(404).json({ success: false, message: "Not found" });
+});
 app.use("/api/auth",proxy(process.env.AUTH_SERVICE))
 app.use("/api/me",protect,getCurrentUser)
 app.use("/api/chat",protect,proxyWithUser(process.env.CHAT_SERVICE))

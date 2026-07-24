@@ -35,6 +35,15 @@ Annotation.Root({
  Annotation(),
 
  pdfContext:
+ Annotation(),
+
+ plan:
+ Annotation(),
+
+ review:
+ Annotation(),
+
+ debateRound:
  Annotation()
 
 });

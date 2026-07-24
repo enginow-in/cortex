@@ -36,6 +36,7 @@ import { pptAgent } from "../agents/ppt.agent.js";
 import { imageAgent } from "../agents/imageGen.agent.js";
 import { visionAgent } from "../agents/vision.agent.js";
 import { pdfRagAgent } from "../agents/pdfRag.agent.js";
+import { plannerAgent, debateExecutorAgent, reviewerAgent } from "../agents/debate.agent.js";
 
 const workflow =
 new StateGraph(
@@ -82,6 +83,9 @@ workflow.addNode(
  "pdf_rag",
  pdfRagAgent
 );
+workflow.addNode("planner", plannerAgent);
+workflow.addNode("debate_executor", debateExecutorAgent);
+workflow.addNode("reviewer", reviewerAgent);
 workflow.addEdge(
  "__start__",
  "router"
@@ -112,8 +116,11 @@ workflow.addConditionalEdges(
 
     case "vision":
     return "vision";
-    case "pdf_rag":
+   case "pdf_rag":
     return "pdf_rag";
+
+   case "debate":
+    return "planner";
 
    default:
     return "chat";
@@ -135,6 +142,7 @@ workflow.addConditionalEdges(
    image:"image",
    vision:"vision",
    pdf_rag:"pdf_rag"
+   ,debate:"planner"
 
  }
 
@@ -177,6 +185,13 @@ workflow.addEdge(
     "pdf_rag",
     "__end__"
 );
+
+workflow.addEdge("planner", "debate_executor");
+workflow.addEdge("debate_executor", "reviewer");
+workflow.addConditionalEdges("reviewer", (state) => {
+  const needsRevision = state.review?.toUpperCase().startsWith("REVISE");
+  return needsRevision && (state.debateRound || 0) < 2 ? "debate_executor" : "__end__";
+}, { debate_executor: "debate_executor", __end__: "__end__" });
 
 export const graph =
 workflow.compile();

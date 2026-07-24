@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "debate") {
+        return { ...state, agent: "debate" };
+    }
+
     return {
 
         ...state,

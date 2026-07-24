@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon } from "lucide-react";
+import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon, Search } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
@@ -13,11 +13,16 @@ export default function Sidebar() {
   const [hovered, setHovered]     = useState(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
  const [imageError,setImageError]=useState(false)
   const { userData } = useSelector(state => state.user);
   const { conversations, selectedConversation } = useSelector(state => state.conversation);
   const dispatch = useDispatch();
 const [showBilling, setShowBilling] =useState(false);
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredConversations = normalizedSearch
+    ? conversations.filter(chat => chat.title?.toLowerCase().includes(normalizedSearch))
+    : conversations;
   const logout = async () => {
     try {
       await api.get("/api/auth/logout");
@@ -155,11 +160,24 @@ const [showBilling, setShowBilling] =useState(false);
         </button>
       </div>
 
+      {conversations.length > 0 && (
+        <label className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-slate-500 focus-within:border-indigo-500/40 focus-within:text-indigo-400">
+          <Search size={14} />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={event => setSearchQuery(event.target.value)}
+            placeholder="Search conversations"
+            className="min-w-0 flex-1 bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-600"
+          />
+        </label>
+      )}
+
       {
-        conversations.length==0? (
+        filteredConversations.length==0? (
         
             <div className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
-                 No recent conversations
+                 {normalizedSearch ? "No matching conversations" : "No recent conversations"}
             </div>
           )
         :
@@ -176,7 +194,7 @@ const [showBilling, setShowBilling] =useState(false);
      
       {/* Chat list */}
       <div className="flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {conversations.map((chat) => {
+        {filteredConversations.map((chat) => {
           const isActive = selectedConversation?._id === chat._id;
           const isHov    = hovered === chat._id;
           return (

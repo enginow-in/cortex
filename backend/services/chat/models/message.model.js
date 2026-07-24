@@ -47,7 +47,8 @@ new mongoose.Schema({
   content:String,
   images:[String],
 
-  artifacts:[artifactSchema]
+  artifacts:[artifactSchema],
+  audioUrl:String
 
 },{
   timestamps:true

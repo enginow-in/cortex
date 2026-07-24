@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X } from "lucide-react";
+import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText, Mic2, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setArtifacts, setIsLoading } from "../redux/message.slice";
 import { sendPrompt } from "../features/agent.api";
@@ -44,7 +44,9 @@ ppt:"Create a presentation about...",
 
 image:"Describe the image...",
 
-search:"Search the web..."
+search:"Search the web...",
+
+voice:"Upload an audio recording..."
 
 };
 
@@ -90,6 +92,12 @@ search:"Search the web..."
     id:"search",
     icon:Globe,
     label:"Search"
+  },
+
+  {
+    id:"voice",
+    icon:Mic2,
+    label:"Voice"
   }
 
 ];
@@ -229,7 +237,8 @@ setSelectedFile(null)
   addMessage({
     role: "assistant",
     content: data.answer,
-    images:data.images
+    images:data.images,
+    audioUrl:data.audioUrl
   })
 );
 
@@ -454,7 +463,7 @@ type="file"
 
 hidden
 
-accept=".pdf,image/*"
+accept=".pdf,audio/*,image/*"
 
 onChange={(e)=>{
 

@@ -3,6 +3,7 @@ import { getMemory } from "../utils/memory.js";
 import { getModel } from "../utils/model.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { retrievePersona } from "../utils/personaMemory.js";
 
 
 export const chatAgent =
@@ -30,6 +31,11 @@ await checkAgentLimit(
   state.conversationId
  );
 
+ const persona = await retrievePersona(state.userId, state.prompt);
+ const personaContext = persona.length
+   ? `\nUser Persona (use only when relevant):\n${persona.map((fact) => `- ${fact}`).join("\n")}\n`
+   : "";
+
  
 
 const searchContext = state.searchResults
@@ -52,6 +58,7 @@ Answer the user using only the above search results.
 You are CortexAI, an intelligent AI assistant.
 
 ${searchContext}
+${personaContext}
 
 
 

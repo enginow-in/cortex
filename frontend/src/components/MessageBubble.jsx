@@ -6,7 +6,7 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Copy, Check } from "lucide-react";
 
-function MessageBubble({ role, content ,images}) {
+function MessageBubble({ role, content ,images, chart}) {
   const isUser = role === "user";
   const [lightboxSrc, setLightboxSrc] = useState(null);
 const [copiedCode, setCopiedCode] = useState("");
@@ -50,6 +50,16 @@ const markdown = (content || "")
             />
         ))}
     </div>
+)}{chart?.data?.length > 0 && (
+  <div className="my-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+    <p className="mb-2 text-xs text-slate-400">{chart.value} by {chart.label}</p>
+    <div className="flex h-36 items-end gap-1 overflow-x-auto">
+      {chart.data.map((item, index) => <div key={index} className="flex h-full min-w-7 flex-col items-center justify-end gap-1">
+        <div className="w-5 rounded-t bg-indigo-500" style={{ height: `${Math.max(4, (item.value / Math.max(...chart.data.map((entry) => entry.value))) * 100)}%` }} title={`${item.label}: ${item.value}`} />
+        <span className="max-w-12 truncate text-[9px] text-slate-500">{item.label}</span>
+      </div>)}
+    </div>
+  </div>
 )}<ReactMarkdown
   remarkPlugins={[remarkGfm]}
   components={{

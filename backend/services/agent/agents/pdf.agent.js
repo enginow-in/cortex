@@ -141,8 +141,6 @@ Rules:
         }
       );
 
-    doc.end();
-
     await new Promise(
       (resolve, reject) => {
 
@@ -155,6 +153,10 @@ Rules:
           "error",
           reject
         );
+
+        // Attach listeners before finalizing the document so the fast end event
+        // cannot fire before the Promise is listening.
+        doc.end();
 
       }
     );

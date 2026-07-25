@@ -1,5 +1,5 @@
-import Conversation
-from "../models/conversation.model.js";
+import mongoose from "mongoose";
+import Conversation from "../models/conversation.model.js";
 
 export const createConversation =async(req,res)=>{
 
@@ -97,6 +97,12 @@ export const saveMessage =async(req,res)=>{
 
 export const getMessages =async(req,res)=>{
 
+ if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+   return res.status(400).json({
+     message: "Invalid conversation ID format"
+   });
+ }
+
  try{
 
   const messages =await Message.find({
@@ -125,8 +131,15 @@ export const getMessages =async(req,res)=>{
 
 
 export const updateConversation=async (req,res)=>{
-try {
-    const {conversationId,title}=req.body
+  const {conversationId,title}=req.body;
+
+  if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+    return res.status(400).json({
+      message: "Invalid conversation ID format"
+    });
+  }
+
+  try {
     const conversation=await Conversation.findByIdAndUpdate( conversationId,{
         title
     })

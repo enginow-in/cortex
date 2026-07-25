@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "devops_agent") {
+        return { ...state, agent: "devops_agent" };
+    }
+
     return {
 
         ...state,
@@ -76,6 +80,7 @@ Available agents:
 - pdf
 - ppt
 - image 
+- devops_agent
 
 Rules:
 
@@ -107,12 +112,16 @@ ppt:
 Questions about generate ppts
 or ppt context.
 
+devops_agent:
+Repository issues, CI/CD, tests, patches, pull requests, and deployment previews.
+
 Return ONLY one word:
 
 chat
 search
 coding
 pdf
+devops_agent
 
 User Query:
 

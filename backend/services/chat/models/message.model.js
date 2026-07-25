@@ -22,7 +22,8 @@ new mongoose.Schema({
 
   files:[fileSchema],
 
-  createdAt:String
+  createdAt:String,
+  devops:mongoose.Schema.Types.Mixed
 
 },{
   _id:false

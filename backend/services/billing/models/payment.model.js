@@ -53,6 +53,10 @@ new mongoose.Schema({
   timestamps:true
 });
 
+// Database Indexes for Query Optimization
+paymentSchema.index({ orderId: 1 }, { unique: true });
+paymentSchema.index({ userId: 1, createdAt: -1 });
+
 export default mongoose.model(
   "Payment",
   paymentSchema

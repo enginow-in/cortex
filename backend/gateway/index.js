@@ -9,6 +9,7 @@ import { proxyWithUser } from "./utils/proxyWithHeaders.js";
 import { protect } from "./middlewares/auth.middleware.js";
 import { getCurrentUser } from "./controllers/user.controller.js";
 import cookieParser from "cookie-parser"
+import { authRateLimiter } from "./middlewares/authRateLimiter.middleware.js";
 dotenv.config();
 const app = express();
 const port=process.env.PORT || 5000
@@ -24,6 +25,8 @@ app.use(helmet());
 app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(express.json());
+app.use("/api/auth/login", authRateLimiter);
+app.use("/api/auth/register", authRateLimiter);
 app.use("/api/auth",proxy(process.env.AUTH_SERVICE))
 app.use("/api/me",protect,getCurrentUser)
 app.use("/api/chat",protect,proxyWithUser(process.env.CHAT_SERVICE))

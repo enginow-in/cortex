@@ -24,7 +24,7 @@ app.use(helmet());
 app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(express.json());
-app.use("/api/auth",proxy(process.env.AUTH_SERVICE))
+app.use("/api/auth",proxy(process.env.AUTH_SERVICE, { timeout: 10000 }))
 app.use("/api/me",protect,getCurrentUser)
 app.use("/api/chat",protect,proxyWithUser(process.env.CHAT_SERVICE))
 app.use("/api/agent",protect,proxyWithUser(process.env.AGENT_SERVICE))

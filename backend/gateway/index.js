@@ -1,4 +1,5 @@
 import express from "express";
+import compression from "compression";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -11,6 +12,7 @@ import { getCurrentUser } from "./controllers/user.controller.js";
 import cookieParser from "cookie-parser"
 dotenv.config();
 const app = express();
+app.use(compression());
 const port=process.env.PORT || 5000
 app.use(cors({
     origin:"http://localhost:5173",

@@ -219,41 +219,62 @@ function addConclusionSlide(ppt, title, points) {
 
 function parseResponse(content) {
   const result = {
-    title: "",
+    title: "Presentation",
     subtitle: "",
-    slides: [],
+    slides: [
+      {
+        title: "Introduction",
+        type: "bullets",
+        items: ["Overview of the requested topic", "Unable to parse full structure from AI response"],
+        stats: []
+      }
+    ],
   };
 
-  const titleMatch = content.match(/^TITLE:\s*(.+)/m);
-  result.title = titleMatch?.[1]?.trim() || "Presentation";
+  try {
+    const titleMatch = content.match(/TITLE:\s*(.+)/i);
+    if (titleMatch) {
+      result.title = titleMatch[1].trim();
+    }
 
-  const subtitleMatch = content.match(/^SUBTITLE:\s*(.+)/m);
-  result.subtitle = subtitleMatch?.[1]?.trim() || "";
+    const subtitleMatch = content.match(/SUBTITLE:\s*(.+)/i);
+    if (subtitleMatch) {
+      result.subtitle = subtitleMatch[1].trim();
+    }
 
-  const rawSlides = content.split(/^SLIDE:/m).slice(1);
+    const rawSlides = content.split(/SLIDE:/i).slice(1);
 
-  rawSlides.forEach((raw) => {
-    const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
-    const titleLine = lines.find(l => l.startsWith("Title:"));
-    const typeLine  = lines.find(l => l.startsWith("Type:"));
+    if (rawSlides.length > 0) {
+      const parsedSlides = [];
+      rawSlides.forEach((raw) => {
+        const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+        const titleLine = lines.find(l => l.toLowerCase().startsWith("title:"));
+        const typeLine  = lines.find(l => l.toLowerCase().startsWith("type:"));
 
-    const title = titleLine?.replace("Title:", "").trim() || "Slide";
-    const type  = typeLine?.replace("Type:", "").trim().toLowerCase() || "bullets";
+        const title = titleLine ? titleLine.replace(/title:/i, "").trim() : "Slide";
+        const type  = typeLine ? typeLine.replace(/type:/i, "").trim().toLowerCase() : "bullets";
 
-    const items = lines
-      .filter(l => l.startsWith("- "))
-      .map(l => l.replace(/^-\s*/, "").trim());
+        const items = lines
+          .filter(l => l.startsWith("- "))
+          .map(l => l.replace(/^-\s*/, "").trim());
 
-    // For STATS slides: "Label | Value"
-    const stats = items.map(i => {
-      const parts = i.split("|").map(p => p.trim());
-      return parts.length === 2
-        ? { label: parts[0], value: parts[1] }
-        : { label: i, value: "" };
-    });
+        // For STATS slides: "Label | Value"
+        const stats = items.map(i => {
+          const parts = i.split("|").map(p => p.trim());
+          return parts.length === 2
+            ? { label: parts[0], value: parts[1] }
+            : { label: i, value: "" };
+        });
 
-    result.slides.push({ title, type, items, stats });
-  });
+        parsedSlides.push({ title, type, items, stats });
+      });
+      if (parsedSlides.length > 0) {
+        result.slides = parsedSlides;
+      }
+    }
+  } catch (error) {
+    console.error("⚠️ Failed to parse AI PowerPoint response structure, utilizing fallback:", error.message);
+  }
 
   return result;
 }

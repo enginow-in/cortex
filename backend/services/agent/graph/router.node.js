@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "api_designer") {
+        return { ...state, agent: "api_designer" };
+    }
+
     return {
 
         ...state,
@@ -76,6 +80,7 @@ Available agents:
 - pdf
 - ppt
 - image 
+- api_designer
 
 Rules:
 
@@ -107,12 +112,16 @@ ppt:
 Questions about generate ppts
 or ppt context.
 
+api_designer:
+OpenAPI, Postman, API design, mock servers, endpoints, and SDK generation.
+
 Return ONLY one word:
 
 chat
 search
 coding
 pdf
+api_designer
 
 User Query:
 

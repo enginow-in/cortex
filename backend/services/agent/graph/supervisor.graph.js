@@ -36,6 +36,7 @@ import { pptAgent } from "../agents/ppt.agent.js";
 import { imageAgent } from "../agents/imageGen.agent.js";
 import { visionAgent } from "../agents/vision.agent.js";
 import { pdfRagAgent } from "../agents/pdfRag.agent.js";
+import { apiDesignerAgent } from "../agents/apiDesigner.agent.js";
 
 const workflow =
 new StateGraph(
@@ -82,6 +83,7 @@ workflow.addNode(
  "pdf_rag",
  pdfRagAgent
 );
+workflow.addNode("api_designer", apiDesignerAgent);
 workflow.addEdge(
  "__start__",
  "router"
@@ -112,8 +114,11 @@ workflow.addConditionalEdges(
 
     case "vision":
     return "vision";
-    case "pdf_rag":
+   case "pdf_rag":
     return "pdf_rag";
+
+   case "api_designer":
+    return "api_designer";
 
    default:
     return "chat";
@@ -134,7 +139,8 @@ workflow.addConditionalEdges(
    ppt:"ppt",
    image:"image",
    vision:"vision",
-   pdf_rag:"pdf_rag"
+   pdf_rag:"pdf_rag",
+   api_designer:"api_designer"
 
  }
 
@@ -177,6 +183,7 @@ workflow.addEdge(
     "pdf_rag",
     "__end__"
 );
+workflow.addEdge("api_designer", "__end__");
 
 export const graph =
 workflow.compile();

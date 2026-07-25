@@ -5,6 +5,7 @@ import { FiCode } from "react-icons/fi";
 import { detectLanguage } from "../utils/detectLanguage";
 import { Code2, Eye, PanelRightClose, PanelRightOpen, X, Copy, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import ApiStudioPanel from "./ApiStudioPanel";
 
 export default function ArtifactPanel() {
   const [tab, setTab]               = useState("code");
@@ -17,6 +18,7 @@ export default function ArtifactPanel() {
   const artifact = artifacts?.[0];
 
   if (!artifact) return null;
+  if (artifact.type === "api_studio") return <ApiStudioPanel artifact={artifact} />;
 
   const file       = artifact?.files?.[activeFile];
   const htmlFile   = artifact?.files?.find(f => f.name === "index.html");

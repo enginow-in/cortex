@@ -14,10 +14,8 @@ export const pdfRagAgent = async (state) => {
 
   try {
 
-    const buffer =
-      fs.readFileSync(
-        state.file.path
-      );
+    // Read file asynchronously to prevent blocking the single-threaded event loop
+    const buffer = await fs.promises.readFile(state.file.path);
 
     const pdf =
       new PDFParse({

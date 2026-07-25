@@ -6,6 +6,7 @@ export const proxyWithUser =
  return proxy(
   serviceUrl,
   {
+   timeout: 10000, // 10 seconds request timeout limit
 
    proxyReqOptDecorator:
    (proxyReqOpts, srcReq)=>{

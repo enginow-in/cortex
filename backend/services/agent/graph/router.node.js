@@ -12,6 +12,10 @@ if (
 
 ) {
 
+    if (state.agent === "integration") {
+        return { ...state, agent: "integration" };
+    }
+
     return {
 
         ...state,
@@ -76,6 +80,7 @@ Available agents:
 - pdf
 - ppt
 - image 
+- integration
 
 Rules:
 
@@ -106,6 +111,9 @@ or document context.
 ppt:
 Questions about generate ppts
 or ppt context.
+
+integration:
+Requests involving GitHub, Notion, or Jira.
 
 Return ONLY one word:
 

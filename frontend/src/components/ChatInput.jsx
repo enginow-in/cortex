@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Paperclip,  Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText,X } from "lucide-react";
+import { Send, Paperclip, Square, Zap, MessageSquare, Code2, Presentation, Image as ImageIcon, Globe, FileText, X, Workflow } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setArtifacts, setIsLoading } from "../redux/message.slice";
 import { sendPrompt } from "../features/agent.api";
@@ -44,7 +44,9 @@ ppt:"Create a presentation about...",
 
 image:"Describe the image...",
 
-search:"Search the web..."
+search:"Search the web...",
+
+team_workflow:"Execute Multi-Agent Team Workflow (Research → Build Prototype → Create Deck)..."
 
 };
 
@@ -54,6 +56,12 @@ search:"Search the web..."
     id:"auto",
     icon:Zap,
     label:"Auto"
+  },
+
+  {
+    id:"team_workflow",
+    icon:Workflow,
+    label:"Team Workflow"
   },
 
   {

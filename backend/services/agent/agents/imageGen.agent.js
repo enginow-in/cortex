@@ -68,7 +68,13 @@ ${state.prompt}
         imageUrl,
         {
           responseType:
-            "arraybuffer"
+            "arraybuffer",
+          // Pollinations is a slow, unbounded third party. Without a timeout a
+          // stalled response hangs the (already-charged) request forever; without
+          // a size cap a huge response is buffered fully into memory (OOM risk).
+          timeout: 30000,
+          maxContentLength: 15 * 1024 * 1024,
+          maxBodyLength: 15 * 1024 * 1024
         }
       );
 

@@ -9,6 +9,7 @@ import { proxyWithUser } from "./utils/proxyWithHeaders.js";
 import { protect } from "./middlewares/auth.middleware.js";
 import { getCurrentUser } from "./controllers/user.controller.js";
 import cookieParser from "cookie-parser"
+import { setupGracefulShutdown } from "../shared/gracefulShutdown.js";
 dotenv.config();
 const app = express();
 const port=process.env.PORT || 5000
@@ -39,8 +40,12 @@ app.get("/", (req, res) => {
 });
 
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(
     `Gateway running on ${port}`
   );
+});
+
+setupGracefulShutdown(server, {
+  closers: [() => redis.quit()]
 });

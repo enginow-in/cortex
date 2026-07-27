@@ -12,10 +12,16 @@ from "../utils/model.js";
 import { QdrantVectorStore } from "@langchain/qdrant";
 export const pdfRagAgent = async (state) => {
 
+  // Declared here (not inside `try`) so it stays in scope for the `finally`
+  // cleanup below. Previously it was a `const` inside `try`, which is a
+  // separate block scope, so referencing it in `finally` threw a swallowed
+  // ReferenceError and the Qdrant collection was never deleted.
+  let collectionName;
+
   try {
 
     const buffer =
-      fs.readFileSync(
+      await fs.promises.readFile(
         state.file.path
       );
 
@@ -48,7 +54,7 @@ export const pdfRagAgent = async (state) => {
 
       ]);
 
-   const collectionName =
+   collectionName =
 `pdf-${Date.now()}`;
 
 const vectorStore =await createVectorStore(
@@ -136,15 +142,19 @@ response.content
 
     try{
 
-        fs.unlinkSync(
+        await fs.promises.unlink(
             state.file.path
         );
 
-        await QdrantVectorStore.deleteCollection(
+        if (collectionName) {
 
-            collectionName
+            await QdrantVectorStore.deleteCollection(
 
-        );
+                collectionName
+
+            );
+
+        }
 
     }
 

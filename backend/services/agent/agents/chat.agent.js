@@ -8,18 +8,24 @@ import { deductCredits } from "../utils/deductCredits.js";
 export const chatAgent =
 async(state)=>{
 
-await checkAgentLimit(
+// When the chat agent runs as the synthesis step after a search, the request
+// was already charged and rate-limited as "search" (searchAgent sets
+// state.searchResults on both its success and failure paths). Only charge here
+// for direct chat requests — otherwise a single search would cost 6 credits
+// (5 + 1) and burn a tick of both the search and chat rate-limit buckets.
+if(!state.searchResults){
+
+  await checkAgentLimit(
     state.userId,
     "chat"
   );
 
-   await deductCredits(
+  await deductCredits(
+    state.userId,
+    "chat"
+  );
 
-        state.userId,
-
-        "chat"
-
-    );
+}
 
 
  const llm =

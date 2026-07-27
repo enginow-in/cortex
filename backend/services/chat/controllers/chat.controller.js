@@ -99,10 +99,33 @@ export const getMessages =async(req,res)=>{
 
  try{
 
+  const userId =req.headers["x-user-id"];
+  const conversationId =req.params.id;
+
+  // User traffic arrives through the gateway, which sets a trustworthy
+  // x-user-id; enforce conversation ownership for it. Internal
+  // service-to-service calls (agent -> chat history fetch) carry no
+  // x-user-id and are trusted, so they skip the check.
+  if(userId){
+
+   const conversation =await Conversation.findOne({
+    _id:conversationId,
+    userId
+   });
+
+   if(!conversation){
+
+    return res.status(404).json({
+     message:"Conversation not found"
+    });
+
+   }
+
+  }
+
   const messages =await Message.find({
 
-   conversationId:
-   req.params.id
+   conversationId
 
   })
   .sort({
@@ -126,10 +149,22 @@ export const getMessages =async(req,res)=>{
 
 export const updateConversation=async (req,res)=>{
 try {
+    const userId =req.headers["x-user-id"];
     const {conversationId,title}=req.body
-    const conversation=await Conversation.findByIdAndUpdate( conversationId,{
-        title
-    })
+    const conversation=await Conversation.findOneAndUpdate(
+      { _id:conversationId, userId },
+      { title },
+      { new:true }
+    )
+
+    if(!conversation){
+
+      return res.status(404).json({
+        message:"Conversation not found"
+      });
+
+    }
+
      res.json(
    conversation
   );

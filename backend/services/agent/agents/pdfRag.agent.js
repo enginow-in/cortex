@@ -11,6 +11,8 @@ import { getModel }
 from "../utils/model.js";
 import { QdrantVectorStore } from "@langchain/qdrant";
 export const pdfRagAgent = async (state) => {
+  // Declared outside try so the finally block can always delete the temp collection.
+  let collectionName;
 
   try {
 
@@ -48,7 +50,7 @@ export const pdfRagAgent = async (state) => {
 
       ]);
 
-   const collectionName =
+   collectionName =
 `pdf-${Date.now()}`;
 
 const vectorStore =await createVectorStore(
@@ -140,11 +142,11 @@ response.content
             state.file.path
         );
 
-        await QdrantVectorStore.deleteCollection(
-
+        if (collectionName) {
+          await QdrantVectorStore.deleteCollection(
             collectionName
-
-        );
+          );
+        }
 
     }
 
